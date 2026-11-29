@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WP-Exam-RAG</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel-2: #1e222b; --text: #e6e8ee;
+    --muted: #9aa3b2; --accent: #4f8cff; --warn: #e0b341; --border: #2a2f3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+    border-bottom: 1px solid var(--border); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .badge { font-size: 11px; color: var(--muted); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 999px; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { width: 100%; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; }
+  textarea { min-height: 84px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: flex-end; margin-top: 10px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    padding: 10px 18px; cursor: pointer; font-weight: 600; }
+  button.secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .answer { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; margin-top: 18px; white-space: pre-wrap; }
+  .answer h2 { margin-top: 0; font-size: 15px; color: var(--muted); }
+  .warnings { margin-top: 12px; }
+  .warning { border-left: 3px solid var(--warn); background: rgba(224,179,65,.09);
+    padding: 8px 12px; border-radius: 6px; margin: 6px 0; font-size: 13px; color: #f0dca8; }
+  .citations { margin-top: 16px; }
+  .citation { display: grid; grid-template-columns: 46px 1fr; gap: 10px; padding: 10px 0;
+    border-top: 1px solid var(--border); font-size: 13px; }
+  .citation .n { color: var(--accent); font-weight: 700; }
+  .citation .quote { color: var(--muted); margin-top: 4px; white-space: pre-wrap;
+    max-height: 120px; overflow: hidden; }
+  .citation a { color: var(--accent); word-break: break-all; }
+  .meta { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .status { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .offline { color: var(--warn); }
+  .empty { color: var(--muted); text-align: center; padding: 48px 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>WP-Exam-RAG</h1>
+  <span class="badge">local-first · Quellenpflicht</span>
+  <span id="status" class="status">lade…</span>
+</header>
+<main>
+  <div class="controls">
+    <div><label for="lang">Antwortsprache</label>
+      <select id="lang"><option value="">automatisch</option><option value="de">Deutsch</option>
+        <option value="zh">中文</option><option value="en">English</option></select></div>
+    <div><label for="module">Prüfungsgebiet</label>
+      <select id="module"><option value="">alle</option><option value="1">1 · Prüfungswesen</option>
+        <option value="2">2 · BWL/VWL</option><option value="3">3 · Wirtschaftsrecht</option>
+        <option value="4">4 · Steuerrecht</option></select></div>
+    <div><label for="year">Prüfungsjahr</label><input id="year" type="number" min="2004" max="2035" placeholder="z. B. 2012" /></div>
+    <div><label for="examDate">Prüfungsstichtag (Rechtsstand)</label><input id="examDate" type="date" /></div>
+  </div>
+
+  <label for="question">Frage</label>
+  <textarea id="question" placeholder="z. B. Wie ist § 253 Abs. 3 HGB für die Bewertung von Rückstellungen im Jahresabschluss 2012 anzuwenden?"></textarea>
+  <div class="row">
+    <button id="ask">Fragen</button>
+    <button id="clear" class="secondary">Zurücksetzen</button>
+    <span class="status" id="hint">Stichtag leer = aktueller Rechtsstand (keine historische Fassung vorgetäuscht)</span>
+  </div>
+
+  <div id="warnings" class="warnings"></div>
+  <section id="output" class="answer hidden">
+    <h2>Antwort</h2>
+    <div id="answerText"></div>
+    <div id="citations" class="citations"></div>
+    <div id="meta" class="meta"></div>
+  </section>
+  <div id="empty" class="empty">Noch keine Antwort.</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let controller = null;
+
+async function loadStatus() {
+  try {
+    const cfg = await (await fetch('/api/config')).json();
+    const health = await (await fetch('/api/health')).json();
+    const offline = cfg.llm.provider === 'offline' || !cfg.llm.model || !cfg.llm.api_key_configured;
+    $('status').innerHTML = `${health.stats.documents} Dokumente · ${health.stats.chunks} Chunks · ` +
+      `<span class="${offline ? 'offline' : ''}">${cfg.llm.provider}${cfg.llm.model ? ' / ' + cfg.llm.model : ''}</span>`;
+  } catch (err) {
+    $('status').textContent = 'Backend nicht erreichbar';
+  }
+}
+
+function payload() {
+  return {
+    question: $('question').value.trim(),
+    language: $('lang').value || null,
+    module: $('module').value || null,
+    exam_year: $('year').value ? Number($('year').value) : null,
+    exam_date: $('examDate').value || null,
+    use_rerank: true,
+  };
+}
+
+function renderWarnings(warnings) {
+  $('warnings').innerHTML = '';
+  (warnings || []).forEach((text) => {
+    const div = document.createElement('div');
+    div.className = 'warning';
+    div.textContent = text;
+    $('warnings').appendChild(div);
+  });
+}
+
+function renderAnswer(answer) {
+  $('empty').classList.add('hidden');
+  $('output').classList.remove('hidden');
+  $('answerText').textContent = answer.answer;
+  const list = $('citations');
+  list.innerHTML = '';
+  if (answer.citations.length) {
+    const title = document.createElement('h2');
+    title.textContent = 'Quellen';
+    list.appendChild(title);
+    answer.citations.forEach((citation, index) => {
+      const item = document.createElement('div');
+      item.className = 'citation';
+      const n = document.createElement('div');
+      n.className = 'n';
+      n.textContent = 'S' + (index + 1);
+      const body = document.createElement('div');
+      const label = document.createElement('div');
+      label.innerHTML = '<strong></strong>';
+      label.querySelector('strong').textContent = citation.label;
+      body.appendChild(label);
+      if (citation.source_url) {
+        const link = document.createElement('a');
+        link.href = citation.source_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = citation.source_url;
+        body.appendChild(link);
+      }
+      if (citation.valid_from || citation.valid_to) {
+        const v = document.createElement('div');
+        v.className = 'meta';
+        v.textContent = `Fassung: ${citation.valid_from || '?'} – ${citation.valid_to || 'aktuell'}`;
+        body.appendChild(v);
+      }
+      if (citation.quote) {
+        const quote = document.createElement('div');
+        quote.className = 'quote';
+        quote.textContent = citation.quote;
+        body.appendChild(quote);
+      }
+      item.append(n, body);
+      list.appendChild(item);
+    });
+  }
+  $('meta').textContent = `provider=${answer.provider} · model=${answer.model || '—'} · ` +
+    `tokens=${answer.usage.total_tokens} · external_api=${answer.external_api_used}` +
+    (answer.cost_usd != null ? ` · cost_usd=${answer.cost_usd}` : '');
+}
+
+async function ask() {
+  const body = payload();
+  if (!body.question) { $('question').focus(); return; }
+  controller = new AbortController();
+  $('ask').disabled = true;
+  $('warnings').innerHTML = '';
+  $('output').classList.remove('hidden');
+  $('empty').classList.add('hidden');
+  $('answerText').textContent = '';
+  $('citations').innerHTML = '';
+  $('meta').textContent = '';
+
+  try {
+    const resp = await fetch('/api/ask/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!resp.ok) {
+      const detail = await resp.json().catch(() => ({ detail: resp.statusText }));
+      throw new Error(detail.detail || resp.statusText);
+    }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') continue;
+        const event = JSON.parse(data);
+        if (event.type === 'sources') renderWarnings(event.warnings);
+        if (event.type === 'token') $('answerText').textContent += event.text;
+        if (event.type === 'error') renderWarnings([event.error]);
+        if (event.type === 'done') renderAnswer(event.answer);
+      }
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') renderWarnings([String(err.message || err)]);
+  } finally {
+    $('ask').disabled = false;
+  }
+}
+
+$('ask').addEventListener('click', ask);
+$('clear').addEventListener('click', () => {
+  if (controller) controller.abort();
+  $('question').value = '';
+  $('warnings').innerHTML = '';
+  $('answerText').textContent = '';
+  $('citations').innerHTML = '';
+  $('meta').textContent = '';
+  $('output').classList.add('hidden');
+  $('empty').classList.remove('hidden');
+});
+$('question').addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') ask();
+});
+loadStatus();
+</script>
+</body>
+</html>

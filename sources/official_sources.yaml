@@ -1,0 +1,325 @@
+# Phase 0 source inventory: official sources.
+#
+# Every entry carries a machine-readable rights status. Unknown rights MUST stay
+# "unknown" with redistribution_allowed=false and external_api_allowed=false.
+# `verified_at` + `verification` record what was actually checked (HTTP status,
+# content type, file count). Do not add URLs that were not fetched successfully.
+#
+# Status values: verified | partially_verified | needs_verification
+version: 1
+last_updated: "2026-11-28"
+defaults:
+  rights_status: unknown
+  redistribution_allowed: false
+  external_api_allowed: false
+  respect_robots: true
+  notes: >-
+    Deny-by-default. A source being publicly accessible does not imply a reuse
+    license. Per-document overrides require an explicit user decision
+    (`wpxr rights set`) and are recorded in the metadata database.
+
+sources:
+  - id: gesetze-im-internet
+    name: Gesetze im Internet
+    organization: Bundesministerium der Justiz / Bundesamt fuer Justiz
+    homepage: https://www.gesetze-im-internet.de/
+    kind: official
+    status: verified
+    verified_at: "2026-11-28"
+    license: official-work-de
+    rights_status: official_work
+    redistribution_allowed: true
+    external_api_allowed: true
+    allowed_hosts: [www.gesetze-im-internet.de]
+    verification:
+      - url: https://www.gesetze-im-internet.de/gii-toc.xml
+        http_status: 200
+        content_type: application/xml
+        note: complete table of contents (title + xml.zip link per law)
+      - url: https://www.gesetze-im-internet.de/hgb/xml.zip
+        http_status: 200
+        content_type: application/zip
+        note: 218,961 bytes; contains single UTF-8 gii-norm XML
+      - url: https://www.gesetze-im-internet.de/robots.txt
+        http_status: 200
+        note: "Disallow: (empty) -> automated retrieval not restricted by robots.txt"
+    endpoints:
+      - id: toc
+        url: https://www.gesetze-im-internet.de/gii-toc.xml
+        format: xml
+        document_type: index
+        verified: true
+      - id: law-xml
+        url_template: https://www.gesetze-im-internet.de/{slug}/xml.zip
+        format: zip
+        inner_format: gii-norm-xml
+        document_type: law
+        verified: true
+      - id: law-html
+        url_template: https://www.gesetze-im-internet.de/{slug}/{section}.html
+        format: html
+        document_type: law
+        verified: true
+        note: iso-8859-1 encoded HTML; only needed as fallback
+    law_slug_source: "verified manually via HTTP 200 on xml.zip (2026-11-28)"
+    laws:
+      - { abbr: HGB, slug: hgb, title: Handelsgesetzbuch }
+      - { abbr: BGB, slug: bgb, title: Buergerliches Gesetzbuch }
+      - { abbr: GmbHG, slug: gmbhg, title: Gesetz betreffend die Gesellschaften mit beschraenkter Haftung }
+      - { abbr: AktG, slug: aktg, title: Aktiengesetz }
+      - { abbr: GenG, slug: geng, title: Genossenschaftsgesetz }
+      - { abbr: PublG, slug: publg, title: Publizitaetsgesetz }
+      - { abbr: AO, slug: ao_1977, title: Abgabenordnung }
+      - { abbr: EStG, slug: estg, title: Einkommensteuergesetz }
+      - { abbr: EStDV, slug: estdv_1955, title: Einkommensteuer-Durchfuehrungsverordnung }
+      - { abbr: KStG, slug: kstg_1977, title: Koerperschaftsteuergesetz }
+      - { abbr: KStDV, slug: kstdv_1977, title: Koerperschaftsteuer-Durchfuehrungsverordnung }
+      - { abbr: UStG, slug: ustg_1980, title: Umsatzsteuergesetz }
+      - { abbr: UStDV, slug: ustdv_1980, title: Umsatzsteuer-Durchfuehrungsverordnung }
+      - { abbr: GewStG, slug: gewstg, title: Gewerbesteuergesetz }
+      - { abbr: GewStDV, slug: gewstdv_1955, title: Gewerbesteuer-Durchfuehrungsverordnung }
+      - { abbr: AStG, slug: astg, title: Aussensteuergesetz }
+      - { abbr: UmwStG, slug: umwstg_2006, title: Umwandlungssteuergesetz }
+      - { abbr: UmwG, slug: umwg_1995, title: Umwandlungsgesetz }
+      - { abbr: ErbStG, slug: erbstg_1974, title: Erbschaftsteuer- und Schenkungsteuergesetz }
+      - { abbr: ErbStDV, slug: erbstdv_1998, title: Erbschaftsteuer-Durchfuehrungsverordnung }
+      - { abbr: BewG, slug: bewg, title: Bewertungsgesetz }
+      - { abbr: GrEStG, slug: grestg_1983, title: Grunderwerbsteuergesetz }
+      - { abbr: FGO, slug: fgo, title: Finanzgerichtsordnung }
+      - { abbr: WPO, slug: wipro, title: Gesetz ueber eine Berufsordnung der Wirtschaftspruefer }
+      - { abbr: WiPrPruefV, slug: wiprpr_fv, title: Pruefungsverordnung fuer Wirtschaftspruefer }
+      - { abbr: WPAnrV, slug: wpanrv, title: Verordnung ueber die Voraussetzungen der Anerkennung von Studiengaengen }
+      - { abbr: InsO, slug: inso, title: Insolvenzordnung }
+      - { abbr: StaRUG, slug: starug, title: Gesetz ueber den Stabilisierungs- und Restrukturierungsrahmen }
+    missing_laws:
+      - { abbr: "BS WP/vBP", note: "Berufssatzung is published by WPK, not in GII; needs separate verification." }
+    limitations:
+      - Only the currently consolidated version is published. Historical versions require
+        recht.bund.de / BGBl. and are NOT covered by this collector yet.
+      - The XML does not expose a machine-readable `valid_from`; the `standkommentar`
+        ("Zuletzt geaendert durch ...") is stored verbatim as version evidence.
+
+  - id: wpk-exams
+    name: WPK Examensklausuren (past exam papers)
+    organization: Wirtschaftsprueferkammer (WPK)
+    homepage: https://www.wpk.de/karriere/examen/klausuren/
+    kind: official
+    status: verified
+    verified_at: "2026-11-28"
+    license: wpk-exam-paper
+    rights_status: unknown
+    redistribution_allowed: false
+    external_api_allowed: false
+    allowed_hosts: [www.wpk.de]
+    verification:
+      - url: https://www.wpk.de/karriere/examen/klausuren/2019-2023/
+        http_status: 200
+        note: 40+ PDF links matching /fileadmin/documents/Karriere/Examen/WPK-Klausuren--YYYY--Termin_N--SUBJECT.pdf
+      - url: https://www.wpk.de/karriere/examen/klausuren/2024-2028/
+        http_status: 200
+        note: exams up to 2025 Termin 2 present
+      - url: https://www.wpk.de/robots.txt
+        http_status: 200
+        note: "Disallow does NOT cover /fileadmin/documents/Karriere/"
+    endpoints:
+      - id: archive-2004-2008
+        url: https://www.wpk.de/karriere/examen/klausuren/2004-2008/
+        format: html
+        document_type: index
+        verified: true
+      - id: archive-2009-2013
+        url: https://www.wpk.de/karriere/examen/klausuren/2009-2013/
+        format: html
+        document_type: index
+        verified: true
+      - id: archive-2014-2018
+        url: https://www.wpk.de/karriere/examen/klausuren/2014-2018/
+        format: html
+        document_type: index
+        verified: true
+      - id: archive-2019-2023
+        url: https://www.wpk.de/karriere/examen/klausuren/2019-2023/
+        format: html
+        document_type: index
+        verified: true
+      - id: archive-2024-2028
+        url: https://www.wpk.de/karriere/examen/klausuren/2024-2028/
+        format: html
+        document_type: index
+        verified: true
+    notes: >-
+      The PDFs are publicly accessible, but no explicit reuse license was found on the
+      archive pages. They are therefore stored locally, marked rights_status=unknown and
+      are excluded from remote API calls by default. Official solutions are NOT published
+      on these pages (searched 2026-11-28); do not assume answers exist.
+
+  - id: wpk-regulations
+    name: WPK exam framework documents (Rechtsvorschriften, Curricula, Referenzrahmen)
+    organization: Wirtschaftsprueferkammer (WPK)
+    homepage: https://www.wpk.de/karriere/examen/rechtsvorschriften/
+    kind: official
+    status: verified
+    verified_at: "2026-11-28"
+    license: wpk-exam-paper
+    rights_status: unknown
+    redistribution_allowed: false
+    external_api_allowed: false
+    allowed_hosts: [www.wpk.de]
+    verification:
+      - url: https://www.wpk.de/karriere/examen/rechtsvorschriften/
+        http_status: 200
+        note: >-
+          PDF links: WPO.pdf, WiPrPruefV.pdf, WPAnrV.pdf, WPK-Gebuehrenordnung.pdf,
+          IDW-WPK_Konkretisierung_Pruefungsgebiete_Paragraf_4_WiPrPruefV.pdf,
+          WPK_Examen-Pruefungsstelle_Referenzrahmen.pdf, Curricula_Dezember_2006.pdf,
+          Abschlussprueferrichtlinie.pdf
+    endpoints:
+      - id: index
+        url: https://www.wpk.de/karriere/examen/rechtsvorschriften/
+        format: html
+        document_type: index
+        verified: true
+    notes: >-
+      Some of these documents are official statutes (WPO, WiPrPruefV) for which the
+      WPK copy is a convenience copy; prefer the gesetze-im-internet XML for those.
+      The Curricula/Referenzrahmen are WPK documents whose reuse terms are unverified.
+
+  - id: eurlex
+    name: EUR-Lex / CELLAR (EU law and endorsed IFRS)
+    organization: Publications Office of the European Union
+    homepage: https://eur-lex.europa.eu/
+    kind: official
+    status: verified
+    verified_at: "2026-11-28"
+    license: eu-reuse
+    rights_status: open_license
+    redistribution_allowed: true
+    external_api_allowed: true
+    allowed_hosts: [publications.europa.eu, eur-lex.europa.eu]
+    verification:
+      - url: https://publications.europa.eu/resource/celex/32014R0537
+        http_status: 200
+        content_type: application/xhtml+xml
+        headers: { Accept: application/xhtml+xml, Accept-Language: deu }
+        note: 344,169 bytes German XHTML (CELLAR is the official machine interface)
+      - url: https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX:32014R0537
+        http_status: 202
+        note: >-
+          Browser-facing endpoint answers 202 with an empty body to non-browser clients.
+          It is NOT scraped; CELLAR is used instead.
+    endpoints:
+      - id: cellar-celex
+        url_template: https://publications.europa.eu/resource/celex/{celex}
+        format: xhtml
+        headers: { Accept: "application/xhtml+xml", "Accept-Language": deu }
+        verified: true
+      - id: cellar-celex-pdf
+        url_template: https://publications.europa.eu/resource/celex/{celex}
+        format: pdf
+        headers: { Accept: "application/pdf", "Accept-Language": deu }
+        verified: false
+        note: not tested yet
+    acts:
+      - { celex: "32002R1606", abbr: "IAS-Verordnung", title: "VO (EG) Nr. 1606/2002 (IAS/IFRS-Anwendung)", verified: true }
+      - { celex: "32006L0043", abbr: "AP-RL", title: "Richtlinie 2006/43/EG (Abschlusspruefung)", verified: false }
+      - { celex: "32013L0034", abbr: "Bilanz-RL", title: "Richtlinie 2013/34/EU (Bilanzrichtlinie)", verified: false }
+      - { celex: "32014R0537", abbr: "AP-VO", title: "VO (EU) Nr. 537/2014 (Abschlusspruefungs-VO)", verified: true }
+      - { celex: "32022L2464", abbr: "CSRD", title: "Richtlinie (EU) 2022/2464 (Nachhaltigkeitsberichterstattung)", verified: false }
+      - { celex: "32023R1803", abbr: "IFRS-Uebernahme", title: "VO (EU) 2023/1803 (IFRS-Annahme)", verified: false }
+    limitations:
+      - Only explicitly listed CELEX ids are fetched (no crawling of the EUR-Lex site).
+      - Consolidated versions (e.g. 02014R0537-20240101) must be added explicitly.
+
+  - id: bmf
+    name: Bundesministerium der Finanzen (BMF-Schreiben)
+    organization: Bundesministerium der Finanzen
+    homepage: https://www.bundesfinanzministerium.de/
+    kind: official
+    status: partially_verified
+    verified_at: "2026-11-28"
+    license: official-work-de
+    rights_status: unknown
+    redistribution_allowed: false
+    external_api_allowed: false
+    allowed_hosts: [www.bundesfinanzministerium.de]
+    verification:
+      - url: https://www.bundesfinanzministerium.de/
+        http_status: 200
+        note: homepage reachable; no stable document search URL verified yet
+    endpoints: []
+    notes: >-
+      Document discovery is NOT implemented because no stable listing endpoint has been
+      verified. Use a curated manifest (sources/manifests/bmf.yaml) with explicit URLs.
+
+  - id: bfh
+    name: Bundesfinanzhof (BFH-Entscheidungen)
+    organization: Bundesfinanzhof
+    homepage: https://www.bundesfinanzhof.de/
+    kind: official
+    status: needs_verification
+    verified_at: null
+    license: official-work-de
+    rights_status: unknown
+    redistribution_allowed: false
+    external_api_allowed: false
+    allowed_hosts: [www.bundesfinanzhof.de]
+    endpoints: []
+    notes: >-
+      Decision database / citation format not verified. Curated manifest only.
+      Do not invent URLs for this source.
+
+  - id: recht-bund
+    name: Recht Bund (Verkundungen im Bundesgesetzblatt)
+    organization: Bundesanzeiger Verlag / BMJ
+    homepage: https://www.recht.bund.de/
+    kind: official
+    status: partially_verified
+    verified_at: "2026-11-28"
+    license: official-work-de
+    rights_status: official_work
+    redistribution_allowed: true
+    external_api_allowed: true
+    allowed_hosts: [www.recht.bund.de]
+    verification:
+      - url: https://www.recht.bund.de/
+        http_status: 200
+        note: homepage reachable; bulk/API interface not yet verified
+    endpoints: []
+    notes: >-
+      Relevant for historical law versions (BGBl. I/II). No verified machine interface
+      yet; historical versioning is therefore recorded as a known gap (docs/roadmap.md).
+
+  - id: user-import
+    name: User-imported documents (BYOD)
+    organization: local user
+    homepage: null
+    kind: local
+    status: local
+    verified_at: null
+    license: byod-user
+    rights_status: user_declared
+    redistribution_allowed: false
+    external_api_allowed: false
+    allowed_hosts: []
+    endpoints: []
+    notes: >-
+      Files imported by the user with `wpxr import`. Fetching is impossible by design
+      (no allowed hosts). External API transfer is denied unless the user explicitly
+      runs `wpxr rights set <id> --external-api allow --acknowledge`.
+
+  - id: idw
+    name: Institut der Wirtschaftspruefer (IDW Pruefungsstandards)
+    organization: IDW
+    homepage: https://www.idw.de/
+    kind: commercial
+    status: needs_verification
+    verified_at: null
+    license: idw-copyright
+    rights_status: licensed
+    redistribution_allowed: false
+    external_api_allowed: false
+    allowed_hosts: [www.idw.de]
+    endpoints: []
+    notes: >-
+      IDW standards are copyrighted. No automated collection. BYOD only, and only for
+      documents the user has lawfully obtained (see docs/copyright-policy.md).

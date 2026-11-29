@@ -1,0 +1,882 @@
+# WP-Exam-RAG — 项目上下文与开发任务说明
+
+## 1. 项目背景
+
+本项目旨在构建一个面向德国 Wirtschaftsprüfer（WP，德国注册审计师）资格考试的专业 RAG 学习系统。
+
+项目首先用于个人学习和备考，未来计划在 GitHub 上免费开源，允许其他用户自行部署、配置模型 API、导入学习资料并使用。
+
+项目的核心价值不是开发通用 AI 聊天机器人，而是建立一个系统化、可持续更新、来源可靠、具有法律版本管理能力的德国 WP 专业知识库。
+
+项目暂定名称：**WP-Exam-RAG**
+
+## 2. 核心设计原则
+
+- Local-first，本地优先。
+- 学习资料、向量数据库、学习记录保存在本地。
+- LLM 通过远程 API 接入，不要求本地部署大语言模型。
+- 支持不同模型供应商，避免厂商锁定。
+- 支持 OpenAI-compatible API、自定义 Base URL、API Key 和 Model ID。
+- Embedding 和 Reranker 支持独立配置，可选择本地模型或 API。
+- 支持德语、中文和英语。
+- 以德语原始专业资料作为权威知识来源。
+- 所有专业回答尽可能提供可追溯的原文引用。
+- 重视法律法规的历史版本和生效时间。
+- 开源代码与受版权保护的学习资料严格分离。
+- 模块化设计，允许未来替换模型、数据库和检索框架。
+- 不默认将完整教材上传至第三方模型服务。
+- 不需要 Ollama 或其他本地 LLM 推理服务作为运行前提。
+
+## 3. WP 考试知识范围
+
+系统需要覆盖德国 WP 考试的四大模块。
+
+### 3.1 Wirtschaftliches Prüfungswesen, Unternehmensbewertung und Berufsrecht
+
+- Wirtschaftsprüfung
+- Jahresabschlussprüfung
+- Konzernabschlussprüfung
+- Rechnungslegung nach HGB
+- IFRS / IAS
+- IDW Prüfungsstandards
+- ISA [DE]
+- Unternehmensbewertung
+- Risikomanagement
+- Internes Kontrollsystem
+- Berufsrecht
+- Wirtschaftsprüferordnung
+
+### 3.2 Angewandte Betriebswirtschaftslehre und Volkswirtschaftslehre
+
+- Allgemeine Betriebswirtschaftslehre
+- Kosten- und Leistungsrechnung
+- Controlling
+- Investition und Finanzierung
+- Finanzmathematik
+- Unternehmensführung
+- Statistik
+- Mikroökonomie
+- Makroökonomie
+
+### 3.3 Wirtschaftsrecht
+
+- Bürgerliches Recht
+- Handelsrecht
+- Gesellschaftsrecht
+- Insolvenzrecht
+- Umwandlungsrecht
+- Kapitalmarktrecht
+- Vertragsrecht
+
+### 3.4 Steuerrecht
+
+- Einkommensteuer
+- Körperschaftsteuer
+- Gewerbesteuer
+- Umsatzsteuer
+- Abgabenordnung
+- Umwandlungssteuerrecht
+- Internationales Steuerrecht
+- Bilanzsteuerrecht
+- Erbschaftsteuer
+- Steuerverfahrensrecht
+
+## 4. 数据采集目标
+
+按照优先级建立专业资料库。
+
+### P0：核心资料
+
+- WPK 官方考试大纲
+- WPK 历年考试真题，尽可能覆盖2004年至最新年份
+- 历年真题参考答案及解析
+- 德国法律法规
+- 欧盟相关法规
+- IFRS / IAS
+- IDW 审计准则
+- ISA [DE]
+- WP 职业法规
+- 官方考试说明
+
+### P1：扩展资料
+
+- 德语专业教材
+- 大学课程讲义
+- 开放获取电子书
+- WP 培训机构讲义
+- BMF-Schreiben
+- BFH-Urteile
+- 法律注释
+- 税务手册
+- 学术论文
+- 模拟试题及答案
+- 专业案例分析
+
+### P2：专项学习资料
+
+- 口试记录
+- 口试模拟题
+- 考试经验
+- 专业术语词典
+- 学习笔记
+- 知识点总结
+- Flashcards
+- 错题集
+
+## 5. 重点数据源
+
+以下为前期讨论中整理的候选数据源。尚未逐一验证具体下载地址、访问限制、授权和自动采集可行性。
+
+### 官方数据源
+
+| 来源 | URL | 内容 |
+|---|---|---|
+| WPK | https://www.wpk.de/ | WP考试真题、大纲、职业法规 |
+| Gesetze im Internet | https://www.gesetze-im-internet.de/ | 德国法律XML、HTML |
+| EUR-Lex | https://eur-lex.europa.eu/ | 欧盟法规、IFRS |
+| BMF | https://www.bundesfinanzministerium.de/ | 税务解释文件 |
+| BMF Steuerhandbücher | https://esth.bundesfinanzministerium.de/ | 官方税务手册 |
+| BFH | https://www.bundesfinanzhof.de/ | 税务法院判例 |
+| Rechtsprechung im Internet | https://www.rechtsprechung-im-internet.de/ | 联邦法院判例 |
+| Verwaltungsvorschriften | https://www.verwaltungsvorschriften-im-internet.de/ | 行政法规 |
+| Recht Bund | https://www.recht.bund.de/ | 法律颁布及修订文件 |
+| IDW | https://www.idw.de/ | 审计准则及专业资料 |
+
+### 开放获取资料
+
+- OAPEN：https://library.oapen.org/
+- DOAB：https://www.doabooks.org/
+- EconStor：https://www.econstor.eu/
+- BASE：https://www.base-search.net/
+- SSOAR：https://www.ssoar.info/
+- SpringerOpen：https://www.springeropen.com/
+- OpenStax：https://openstax.org/
+- FernUniversität Hagen
+- 德国各大学 Wirtschaftsprüfung、Steuerrecht、BWL 相关院系
+
+### 商业资料及培训机构
+
+- NWB
+- IDW Verlag
+- beck-online
+- juris
+- Haufe
+- IDW Akademie
+- Haas
+- KNOLL
+
+商业资料原则上采用 BYOD（Bring Your Own Documents）模式，由用户自行合法获取和导入。
+
+不得绕过登录验证、付费墙、DRM 或其他访问控制。
+
+## 6. 重点专业教材
+
+以下教材是候选采购及资料调查目标，需要进一步验证版本、ISBN、电子版获取方式及使用授权。
+
+- WP Handbuch — IDW
+- Wirtschaftsprüfungsexamen – Aufgaben und Lösungen
+- Wirtschaftliches Prüfungswesen — Mathias Graumann
+- Jahresabschluss und Jahresabschlussanalyse — Coenenberg / Haller / Schultze
+- Beck’scher Bilanz-Kommentar
+- IFRS Handbuch
+- IDW Prüfungsstandards
+- IDW Stellungnahmen zur Rechnungslegung
+- IDW Standards
+- Wöhe – Einführung in die Allgemeine Betriebswirtschaftslehre
+- Kostenrechnung und Kostenanalyse
+- Investition und Finanzierung
+- Grüne Reihe Steuerrecht
+- Blaue Reihe Steuerrecht
+
+需要重点调查是否存在：
+
+- PDF 或 EPUB 电子版
+- 开放授权版本
+- 大学图书馆电子资源
+- 官方免费样章
+- 配套练习题
+- 真题参考答案
+- 合法的机器可读版本
+- 允许个人 RAG 使用的授权
+
+## 7. 首批法律法规采集清单
+
+### 会计与商法
+
+HGB、BGB、GmbHG、AktG、GenG、PublG。
+
+### 税法
+
+AO、EStG、KStG、UStG、GewStG、AStG、UmwStG、ErbStG、BewG、GrEStG、FGO。
+
+### 实施条例
+
+EStDV、KStDV、UStDV、GewStDV。
+
+### 审计职业法规
+
+WPO、WiPrPrüfV、BS WP/vBP。
+
+### 企业重组与破产
+
+UmwG、InsO、StaRUG。
+
+### 欧盟法规
+
+- EU 537/2014
+- EU 2023/1803
+- 后续修订法规
+- 欧盟采纳的 IFRS / IAS
+- 其他与审计及财务报告相关的法规
+
+优先使用 XML、HTML 等结构化数据，而不是将所有资料转换为 PDF。
+
+## 8. 技术架构
+
+整体数据流：
+
+```text
+Official Sources / User Documents
+              |
+              v
+     Data Collection Layer
+              |
+              v
+      Raw Document Storage
+              |
+              v
+   Parsing / OCR / Normalization
+              |
+              v
+   Metadata / Version / Chunking
+              |
+              v
+      Embedding Provider
+              |
+              v
+    Qdrant + SQLite Metadata
+              |
+              v
+       Hybrid Retrieval
+              |
+              v
+          Reranking
+              |
+              v
+      Context Construction
+              |
+              v
+       Remote LLM API
+              |
+              v
+   Answer + Source Citations
+```
+
+### 推荐技术栈
+
+| 组件 | 候选方案 |
+|---|---|
+| 编程语言 | Python 3.12+ |
+| 后端 | FastAPI |
+| 前端 | React / Next.js |
+| HTTP采集 | httpx |
+| HTML解析 | BeautifulSoup / lxml |
+| PDF解析 | Docling / PyMuPDF |
+| OCR | PaddleOCR |
+| Embedding | BGE-M3 或 Embedding API |
+| Reranker | BGE-reranker-v2-m3 或 Rerank API |
+| 向量数据库 | Qdrant |
+| 全文检索 | Qdrant Sparse Vector / BM25 |
+| 元数据存储 | SQLite |
+| LLM | Remote API |
+| 部署 | Docker Compose |
+| 测试 | pytest |
+| CI | GitHub Actions |
+| 开源许可证候选 | Apache-2.0 |
+
+以上是初始候选方案，不是不可更改的技术约束。Codex 应结合现有仓库、依赖兼容性和实际需求进行选择。
+
+第一版避免过度工程化，不强制引入 PostgreSQL、Redis、OpenSearch、Kubernetes 或复杂 Agent 框架。
+
+## 9. 模型 API 接入要求
+
+不依赖本地 LLM。
+
+模型层应采用统一 Provider Interface。
+
+支持以下配置：
+
+- Provider
+- Base URL
+- API Key
+- Model ID
+- Temperature
+- Max Output Tokens
+- Context Window
+- Timeout
+- Retry
+- Streaming
+- Rate Limit
+- Token Usage
+- Cost Tracking
+
+候选供应商：
+
+- OpenAI
+- Anthropic
+- Google Gemini
+- DeepSeek
+- OpenRouter
+- Mistral
+- 其他 OpenAI-compatible API
+
+不同供应商不一定兼容相同协议，因此应通过独立 Adapter 或统一 SDK 实现，而不是假定所有 API 完全兼容。
+
+示例环境变量：
+
+```dotenv
+LLM_PROVIDER=openai_compatible
+LLM_BASE_URL=
+LLM_API_KEY=
+LLM_MODEL=
+
+EMBEDDING_PROVIDER=local
+EMBEDDING_MODEL=BAAI/bge-m3
+EMBEDDING_BASE_URL=
+EMBEDDING_API_KEY=
+
+RERANK_PROVIDER=local
+RERANK_MODEL=BAAI/bge-reranker-v2-m3
+RERANK_BASE_URL=
+RERANK_API_KEY=
+
+QDRANT_URL=http://localhost:6333
+DATABASE_URL=sqlite:///data/metadata.db
+
+MAX_CONTEXT_TOKENS=16000
+LLM_TIMEOUT_SECONDS=120
+LLM_MAX_RETRIES=3
+```
+
+实际模型名称、API地址、上下文长度及默认配置需要根据用户选择确定。
+
+要求：
+
+- API Key 不得提交至 GitHub。
+- 不得在日志中泄露 API Key。
+- 支持 `.env.example`。
+- 支持流式输出。
+- 支持模型切换。
+- 支持 Token 和费用统计。
+- 支持超时、重试和限流处理。
+- 支持独立配置 LLM、Embedding 和 Reranker。
+- 仅发送生成回答所需的检索片段，而不是整个资料库。
+- 明确告知用户哪些内容会被发送到外部 API。
+- 私人资料支持禁止外部传输的策略。
+- 若禁止外部传输，则不得将对应资料用于远程 LLM 或远程 Embedding 请求。
+
+## 10. RAG 检索设计
+
+不能仅依赖普通向量相似度检索。
+
+需要支持：
+
+- Dense Vector Search
+- Sparse Vector Search
+- BM25
+- Hybrid Search
+- Metadata Filtering
+- Reranking
+- 法律条款精确匹配
+- 考试年份过滤
+- 科目过滤
+- 文档类型过滤
+- 法律版本过滤
+- 来源可信度排序
+- 多语言检索
+- Query Expansion
+- Parent-Child Chunking
+
+例如：
+
+用户使用中文提问，系统应能够检索德语专业资料，并根据用户语言生成回答，同时保留德语法律术语及原文出处。
+
+对于 HGB §253 Abs. 3 等精确法律条款，优先采用结构化匹配和关键词检索，而不是单纯依赖语义相似度。
+
+## 11. 文档处理与切片
+
+根据资料类型使用不同的解析和切片策略。
+
+### 法律法规
+
+- 按 Gesetz、Paragraph、Absatz、Satz、Nummer 进行结构化解析。
+- 保留完整条款层级。
+- 建立交叉引用关系。
+- 保留法律版本和生效日期。
+
+### 历年真题
+
+- 按年份、考试批次、科目、题号和子题切分。
+- 保留题目背景。
+- 保留表格、财务数据和分值。
+- 建立题目与答案的关联。
+- 区分官方答案、出版商答案、用户答案及 AI 生成答案。
+
+### 教材
+
+- 按章节、标题、知识点和页码切分。
+- 保留目录结构。
+- 保留 ISBN、作者、出版社和版次。
+- 支持表格、公式、脚注和案例。
+
+### 判例
+
+- 保留法院、案号、裁判日期。
+- 区分 Leitsatz、Tatbestand、Entscheidungsgründe。
+- 建立相关法律条款索引。
+
+### 审计准则
+
+- 保留标准编号、章节、段落编号。
+- 区分现行版本和废止版本。
+- 记录适用范围及生效时间。
+
+## 12. 元数据设计
+
+每个文档及文本切片应具有稳定 ID。
+
+建议字段：
+
+```json
+{
+  "document_id": "",
+  "chunk_id": "",
+  "title": "",
+  "language": "de",
+  "country": "DE",
+  "exam": "Wirtschaftsprüfer",
+  "modules": [],
+  "document_type": "",
+  "source_url": "",
+  "source_authority": "",
+  "publisher": "",
+  "authors": [],
+  "isbn": null,
+  "edition": null,
+  "publication_date": null,
+  "retrieved_at": null,
+  "exam_year": null,
+  "exam_session": null,
+  "question_number": null,
+  "law_name": null,
+  "section": null,
+  "paragraph": null,
+  "valid_from": null,
+  "valid_to": null,
+  "version": null,
+  "page_start": null,
+  "page_end": null,
+  "parent_chunk_id": null,
+  "license": null,
+  "rights_status": "unknown",
+  "redistribution_allowed": false,
+  "external_api_allowed": false,
+  "sha256": "",
+  "content": ""
+}
+```
+
+实际 Schema 应根据数据源设计并支持迁移。
+
+未知字段必须明确标记为 unknown 或 null，不得虚构。
+
+## 13. 法律版本管理
+
+这是项目的核心功能之一。
+
+例如：
+
+用户要求解答2012年的税法真题，不能默认使用2026年的税法、税率和法律规定。
+
+系统需要支持：
+
+- Historical Law Version
+- Current Law Version
+- Valid From / Valid To
+- Amendment History
+- Exam Date Context
+- Applicable Legal Date
+- Version Comparison
+- Superseded Documents
+
+检索时区分：
+
+1. 原考试适用法律版本。
+2. 当前有效法律版本。
+3. 新旧法律差异。
+
+具体考试适用法律日期应依据考试说明和题目要求判断，不应简单等同于考试年份。
+
+历史版本缺失时必须明确提示，不得用现行法律冒充历史法律。
+
+## 14. 版权及 GitHub 开源策略
+
+项目用于个人学习，并计划免费开源。
+
+开源代码不代表学习资料可以自由公开分发。
+
+需要关注：
+
+- UrhG §5
+- UrhG §44b
+- UrhG §53
+- 数据库使用条款
+- 出版商授权
+- 大学资料许可
+- 欧盟文件再利用政策
+- API 数据处理及隐私政策
+
+GitHub 仓库允许发布：
+
+- 源代码
+- 数据采集程序
+- 数据源索引
+- 配置文件模板
+- 安装文档
+- 自行编写的测试数据
+- 明确允许再分发的资料
+- 符合授权条件的开放数据
+
+默认禁止发布：
+
+- 商业教材 PDF
+- 受保护的培训讲义
+- 未明确授权的真题解析
+- 受版权保护的审计准则全文
+- 私人资料
+- 未明确授权的解析文本
+- 包含私人或受保护内容的向量数据库
+- API Key
+- 用户学习记录
+
+所有采集文件需要记录：
+
+- Source URL
+- License
+- Rights Status
+- Retrieval Date
+- SHA256
+- Redistribution Permission
+- External API Permission
+
+公开可访问不等于开放授权。
+
+个人本地使用也不自动意味着可以将受保护的资料发送至第三方 API。
+
+默认采用保守策略，授权未知时不公开分发、不自动发送至外部 API。
+
+## 15. 项目目录建议
+
+```text
+WP-Exam-RAG/
+├── README.md
+├── README.zh-CN.md
+├── README.de.md
+├── AGENTS.md
+├── LICENSE
+├── COPYRIGHT.md
+├── SECURITY.md
+├── PRIVACY.md
+├── .gitignore
+├── .env.example
+├── pyproject.toml
+├── docker-compose.yml
+│
+├── docs/
+│   ├── architecture.md
+│   ├── data-sources.md
+│   ├── copyright-policy.md
+│   ├── api-providers.md
+│   └── roadmap.md
+│
+├── sources/
+│   ├── official_sources.yaml
+│   ├── textbooks.yaml
+│   ├── open_access.yaml
+│   └── licenses.yaml
+│
+├── collectors/
+│   ├── base.py
+│   ├── wpk.py
+│   ├── german_laws.py
+│   ├── eurlex.py
+│   ├── bmf.py
+│   ├── bfh.py
+│   └── open_access.py
+│
+├── ingestion/
+│   ├── pdf_parser.py
+│   ├── xml_parser.py
+│   ├── html_parser.py
+│   ├── chunking.py
+│   ├── metadata.py
+│   └── versioning.py
+│
+├── providers/
+│   ├── llm/
+│   ├── embedding/
+│   └── reranker/
+│
+├── rag/
+│   ├── retrieval.py
+│   ├── hybrid_search.py
+│   ├── reranking.py
+│   ├── context_builder.py
+│   ├── citations.py
+│   └── generator.py
+│
+├── backend/
+├── frontend/
+│
+├── evaluation/
+│   ├── exam_benchmark.py
+│   ├── retrieval_benchmark.py
+│   └── test_questions.jsonl
+│
+├── data/
+│   ├── raw/
+│   ├── public/
+│   ├── private/
+│   ├── exams/
+│   ├── solutions/
+│   ├── processed/
+│   └── metadata/
+│
+├── scripts/
+└── tests/
+```
+
+实际目录结构允许调整。
+
+data 目录默认不纳入 Git 版本管理。
+
+## 16. 最终产品功能
+
+- 德语、中文、英语专业答疑
+- 原文引用及页码定位
+- 历年真题浏览
+- 历年真题解析
+- 按科目学习
+- 按知识点学习
+- 模拟考试
+- AI 出题
+- 口试模拟
+- 法律条款查询
+- 法律历史版本对比
+- 错题本
+- Flashcards
+- 学习进度
+- 私人教材导入
+- 资料来源管理
+- 文档版本管理
+- 模型 API 配置
+- API 使用量及费用统计
+- 知识库增量更新
+- 数据导入与导出
+
+## 17. 开发路线
+
+### Phase 0：资料深度调查
+
+当前最优先任务。
+
+建立真实、可验证、可持续更新的德国 WP 学习资料资源目录。
+
+调查字段：
+
+- 资料名称
+- 来源机构
+- 官方入口
+- 实际下载地址
+- 文件格式
+- 年份范围
+- 科目
+- 是否免费
+- 是否需要登录
+- 是否提供参考答案
+- 是否支持批量下载
+- 版权许可
+- 是否允许公开分发
+- 是否允许自动采集
+- 是否允许外部 API 处理
+- 最近验证日期
+- 采集优先级
+
+输出：
+
+- `sources/official_sources.yaml`
+- `sources/textbooks.yaml`
+- `sources/open_access.yaml`
+- `sources/licenses.yaml`
+- `docs/data-sources.md`
+- `reports/source_inventory.csv`
+
+不要虚构下载链接、教材 ISBN、资料数量或授权情况。
+
+### Phase 1：WP-Data-Collector
+
+实现独立的数据采集子系统。
+
+功能：
+
+- WPK 真题链接自动发现
+- 允许采集的 PDF 下载
+- 德国法律 XML 下载
+- 欧盟 IFRS 法规采集
+- BMF 官方文件采集
+- BFH 判例采集
+- 开放获取教材搜索
+- 自动分类
+- SHA256 去重
+- 下载失败重试
+- 断点续传
+- 增量更新
+- 下载状态记录
+- 来源及版权记录
+- Rate Limiting
+- robots.txt 和网站条款检查
+- Dry-run 模式
+- CLI 接口
+- 结构化日志
+
+不允许绕过付费墙、DRM、验证码或其他访问控制。
+
+### Phase 2：Document Ingestion
+
+- PDF 解析
+- XML 解析
+- HTML 解析
+- OCR
+- 表格识别
+- 文本清洗
+- 章节识别
+- 元数据提取
+- 法律版本管理
+- 文档去重
+- 输出 Markdown / JSONL
+- 建立结构化文档索引
+
+### Phase 3：RAG MVP
+
+- Qdrant
+- SQLite
+- Embedding Provider
+- Hybrid Search
+- Reranker
+- LLM API Provider
+- Source Citations
+- 德中双语问答
+- API 费用记录
+- 基础 CLI 或简易 Web 界面
+
+### Phase 4：考试专项功能
+
+- 真题数据库
+- 题目与答案关联
+- 真题解析
+- 模拟考试
+- 自动评分辅助
+- 知识点映射
+- 错题管理
+
+### Phase 5：Web UI
+
+- 学习 Dashboard
+- AI Chat
+- 资料管理
+- 真题浏览
+- 模型设置
+- 学习记录
+- 数据源管理
+
+### Phase 6：评估与开源发布
+
+- RAG 检索准确率评估
+- 法律引用准确率评估
+- 历史版本准确率评估
+- 真题回答评估
+- 幻觉检测
+- 隐私与版权检查
+- API 成本测试
+- Docker 部署
+- 多语言 README
+- GitHub Actions
+- 开源发布
+
+评估时应防止测试真题答案直接进入检索库造成数据泄漏，并区分开卷检索测试与独立解题能力测试。
+
+## 18. 给 Codex 的执行指令
+
+你现在是本项目的主要软件开发 Agent。
+
+首先检查当前工作目录及已有文件，不要覆盖现有项目或删除用户数据。
+
+如果是空仓库，则初始化项目。
+
+执行原则：
+
+1. 首先完成项目规划和真实数据源调查。
+2. 将本项目说明保存为项目上下文文档。
+3. 创建 AGENTS.md，保存长期开发约束。
+4. 建立架构文档和开发路线图。
+5. 建立可机器读取的数据源注册表。
+6. 验证 WPK 官方真题及考试大纲入口。
+7. 调查德国法律 XML 批量下载机制。
+8. 调查 EUR-Lex IFRS 法规获取方式。
+9. 调查免费教材、开放讲义和真题答案。
+10. 明确每个数据源的访问和版权限制。
+11. 实现第一版数据采集器。
+12. 编写单元测试及集成测试。
+13. 实际测试少量合法公开资料的下载与解析。
+14. 输出采集统计和失败报告。
+15. 确认数据质量后，再进入 RAG 开发阶段。
+
+开发过程中：
+
+- 优先完成可运行、可测试的最小版本。
+- 不要一开始就构建复杂前端。
+- 不要默认安装本地大语言模型。
+- LLM 必须采用 API Provider 架构。
+- 不要将 API Key 写死在代码中。
+- 不要擅自下载商业教材或受限制资料。
+- 不要编造来源、下载链接或测试结果。
+- 无法验证的数据源应标记为待验证。
+- 网络不可用时，明确记录调查阻塞项。
+- 涉及架构的重要决策应记录在文档中。
+- 每个阶段完成后更新 README 和开发进度。
+- 对下载、解析、检索和生成过程建立可追溯记录。
+- 不要未经用户确认执行可能产生大量 API 费用的任务。
+- 不要未经用户确认将私人资料上传到外部服务。
+
+## 19. 当前项目状态
+
+目前已经完成概念讨论及初步架构设计。
+
+尚未完成：
+
+- 实际资料深度调查
+- 所有数据源链接验证
+- 版权许可逐项确认
+- 历年真题数量统计
+- 教材实际下载
+- 数据采集器开发
+- RAG 数据库建立
+- 模型 API 接入
+- 前端开发
+- GitHub 仓库发布
+
+之前讨论中的资料规模、教材数量和开发时间均为规划估算，不是实际采集结果。
+
+当前应从 Phase 0 和 Phase 1 开始，不应假定任何资料已经下载或代码已经实现。
+
+最终目标是建立一个可持续维护、免费开源、API 驱动、本地知识库优先的德国 WP 专业 AI 学习系统。

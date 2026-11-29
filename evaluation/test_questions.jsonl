@@ -1,0 +1,5 @@
+{"id": "q001", "question": "Wie ist § 253 Abs. 3 HGB bei einer voraussichtlich dauernden Wertminderung anzuwenden?", "language": "de", "expected_law": "HGB", "expected_section": "253", "expected_absatz": "3", "module": "1", "notes": "project-authored; no answer text stored (leakage guard)"}
+{"id": "q002", "question": "Welche Voraussetzungen nennt § 254 HGB für die Bildung von Bewertungseinheiten?", "language": "de", "expected_law": "HGB", "expected_section": "254", "module": "1"}
+{"id": "q003", "question": "HGB 资产负债表中的商誉减值如何规定？", "language": "zh", "expected_law": "HGB", "expected_section": "253", "module": "1", "notes": "cross-lingual retrieval test"}
+{"id": "q004", "question": "Was regelt § 15 GmbHG zur Vertretung der Gesellschaft?", "language": "de", "expected_law": "GmbHG", "expected_section": "15", "module": "3"}
+{"id": "q005", "question": "Welche Fristen und Pflichten ergeben sich aus § 149 AO für die Steuererklärung?", "language": "de", "expected_law": "AO", "expected_section": "149", "module": "4"}

@@ -1,0 +1,35 @@
+# Optional local stack.
+#   docker compose up -d qdrant          # vector DB only (VECTOR_BACKEND=qdrant)
+#   docker compose --profile app up -d   # API + Qdrant in containers
+#
+# The default local mode needs no Docker at all.
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  app:
+    build: .
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      VECTOR_BACKEND: qdrant
+      QDRANT_URL: http://qdrant:6333
+      DATA_DIR: /app/data
+      HOST: 0.0.0.0
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:

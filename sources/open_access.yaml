@@ -1,0 +1,74 @@
+# Open-access search targets (Phase 0 research list).
+#
+# None of these repositories has been API-verified yet. They are listed as discovery
+# targets only; `wpxr collect open-access` refuses to run until an entry is marked
+# verified and an API endpoint is recorded. Do not fabricate query URLs.
+version: 1
+last_updated: "2026-11-28"
+policy:
+  redistribution_allowed: false
+  external_api_allowed: false
+  note: "License is evaluated per item (CC BY / CC BY-SA / CC BY-NC / unknown)."
+
+repositories:
+  - id: oapen
+    name: OAPEN Library
+    homepage: https://library.oapen.org/
+    api: null
+    api_status: needs_verification
+    focus: [business, economics, law]
+    priority: P2
+
+  - id: doab
+    name: Directory of Open Access Books
+    homepage: https://www.doabooks.org/
+    api: null
+    api_status: needs_verification
+    focus: [business, economics, law]
+    priority: P2
+
+  - id: econstor
+    name: EconStor
+    homepage: https://www.econstor.eu/
+    api: null
+    api_status: needs_verification
+    focus: [economics, business]
+    priority: P2
+
+  - id: ssoar
+    name: SSOAR
+    homepage: https://www.ssoar.info/
+    api: null
+    api_status: needs_verification
+    focus: [social sciences]
+    priority: P3
+
+  - id: base
+    name: BASE (Bielefeld Academic Search Engine)
+    homepage: https://www.base-search.net/
+    api: null
+    api_status: needs_verification
+    focus: [aggregator]
+    priority: P3
+
+  - id: springeropen
+    name: SpringerOpen
+    homepage: https://www.springeropen.com/
+    api: null
+    api_status: needs_verification
+    focus: [business, economics, law]
+    priority: P2
+
+  - id: fernuni-hagen
+    name: FernUniversitaet in Hagen (open course material)
+    homepage: https://www.fernuni-hagen.de/
+    api: null
+    api_status: needs_verification
+    focus: [business, law]
+    priority: P2
+    note: "Course materials are usually login-protected; only explicitly open items may be used."
+
+discovery_tasks:
+  - "Identify OAI-PMH or REST endpoints and record them in this file with verified_at."
+  - "Capture the license per item; NC/ND items get redistribution_allowed=false."
+  - "Never scrape behind a login wall."

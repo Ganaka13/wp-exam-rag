@@ -1,0 +1,41 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# data: never commit harvested material, indexes or study records
+data/*
+!data/README.md
+reports/*.csv
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.npz
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# node / frontend build (future)
+node_modules/
+.next/
+out/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# evaluation datasets may contain exam text (rights unknown) - never commit
+evaluation/datasets/

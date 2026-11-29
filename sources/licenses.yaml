@@ -1,0 +1,93 @@
+# License / rights registry.
+#
+# The collector never guesses a license. Unknown -> conservative behaviour:
+# local storage allowed only if the user asked for it, no redistribution,
+# no remote API transfer.
+version: 1
+last_updated: "2026-11-28"
+
+licenses:
+  - id: official-work-de
+    name: Amtliches Werk (UrhG Par. 5 Abs. 1)
+    rights_status: official_work
+    redistribution_allowed: true
+    external_api_allowed: true
+    attribution_required: false
+    commercial_use_allowed: true
+    notes: >-
+      German statutes, ordinances and official decrees (Gesetze, Verordnungen,
+      amtliche Erlasse) are excluded from copyright protection under UrhG Par. 5 Abs. 1.
+      This covers the consolidated texts from gesetze-im-internet.de. It does NOT
+      automatically cover editorial annotations, commentaries or publisher layouts.
+    source: "https://www.gesetze-im-internet.de/"
+
+  - id: eu-reuse
+    name: EUR-Lex reuse policy (Commission Decision 2011/833/EU)
+    rights_status: open_license
+    redistribution_allowed: true
+    external_api_allowed: true
+    attribution_required: true
+    commercial_use_allowed: true
+    notes: >-
+      EU legal texts and EUR-Lex metadata may be reused, including commercially,
+      provided the source is acknowledged. Third-party content linked from EUR-Lex
+      is excluded. Consolidated versions must be cited with their CELEX id and date.
+    source: "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html"
+
+  - id: cc-by-4.0
+    name: Creative Commons Attribution 4.0
+    rights_status: open_license
+    redistribution_allowed: true
+    external_api_allowed: true
+    attribution_required: true
+    commercial_use_allowed: true
+    notes: "Only valid if the individual work explicitly states CC BY 4.0."
+
+  - id: cc-by-sa-4.0
+    name: Creative Commons Attribution-ShareAlike 4.0
+    rights_status: open_license
+    redistribution_allowed: true
+    external_api_allowed: true
+    attribution_required: true
+    commercial_use_allowed: true
+    share_alike: true
+    notes: "Derived chunks inherit ShareAlike; keep them out of the default public index."
+
+  - id: wpk-exam-paper
+    name: WPK exam materials (no explicit reuse license found)
+    rights_status: unknown
+    redistribution_allowed: false
+    external_api_allowed: false
+    attribution_required: true
+    notes: >-
+      WPK archive pages publish past exam papers as PDFs without a stated reuse
+      license. Public accessibility is not a license (see docs/copyright-policy.md).
+      Local private study copies are kept; redistribution is disabled and remote API
+      transfer requires an explicit per-document user opt-in.
+    source: "https://www.wpk.de/karriere/examen/klausuren/"
+
+  - id: idw-copyright
+    name: IDW copyrighted standards (licensed material)
+    rights_status: licensed
+    redistribution_allowed: false
+    external_api_allowed: false
+    notes: >-
+      IDW Pruefungsstandards, IDW Stellungnahmen and IDW Verlag publications are
+      copyrighted. Never collected automatically. BYOD only for lawfully obtained
+      documents; remote transfer stays disabled unless the user's license allows it.
+
+  - id: byod-user
+    name: User-provided document (rights declared by the user)
+    rights_status: user_declared
+    redistribution_allowed: false
+    external_api_allowed: false
+    notes: >-
+      Imported manually by the user. The user must declare rights and grant the
+      remote-API permission explicitly; the default remains deny.
+
+  - id: unknown
+    name: Unknown rights status
+    rights_status: unknown
+    redistribution_allowed: false
+    external_api_allowed: false
+    notes: "Fallback for every source whose license has not been verified."

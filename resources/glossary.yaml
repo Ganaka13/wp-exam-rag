@@ -1,0 +1,72 @@
+# Curated ZH -> DE terminology for cross-lingual query expansion.
+#
+# Hand-curated by this project. It is NOT an official WPK/IDW glossary and must not be
+# presented as authoritative. Terms are used only to widen lexical retrieval when the
+# user asks in Chinese or English; the German statutory text remains the authority.
+version: 1
+last_updated: "2026-11-28"
+
+terms:
+  - { zh: "商法", de: "Handelsgesetzbuch HGB", en: "commercial law" }
+  - { zh: "商法典", de: "Handelsgesetzbuch", en: "Commercial Code" }
+  - { zh: "民法典", de: "Bürgerliches Gesetzbuch BGB", en: "Civil Code" }
+  - { zh: "有限责任公司", de: "Gesellschaft mit beschränkter Haftung GmbH", en: "limited liability company" }
+  - { zh: "股份公司", de: "Aktiengesellschaft AG", en: "stock corporation" }
+  - { zh: "年度财务报表", de: "Jahresabschluss", en: "annual financial statements" }
+  - { zh: "资产负债表", de: "Bilanz", en: "balance sheet" }
+  - { zh: "损益表", de: "Gewinn- und Verlustrechnung GuV", en: "income statement" }
+  - { zh: "附注", de: "Anhang", en: "notes" }
+  - { zh: "管理报告", de: "Lagebericht", en: "management report" }
+  - { zh: "合并财务报表", de: "Konzernabschluss", en: "consolidated financial statements" }
+  - { zh: "合并", de: "Konsolidierung", en: "consolidation" }
+  - { zh: "审计", de: "Abschlussprüfung Prüfung", en: "audit" }
+  - { zh: "审计师", de: "Wirtschaftsprüfer", en: "auditor" }
+  - { zh: "审计意见", de: "Bestätigungsvermerk", en: "audit opinion" }
+  - { zh: "审计证据", de: "Prüfungsnachweise", en: "audit evidence" }
+  - { zh: "审计风险", de: "Prüfungsrisiko", en: "audit risk" }
+  - { zh: "重要性", de: "Wesentlichkeit", en: "materiality" }
+  - { zh: "内部控制", de: "internes Kontrollsystem IKS", en: "internal control system" }
+  - { zh: "风险管理", de: "Risikomanagement", en: "risk management" }
+  - { zh: "商誉", de: "Geschäfts- oder Firmenwert", en: "goodwill" }
+  - { zh: "减值", de: "Wertminderung außerplanmäßige Abschreibung", en: "impairment" }
+  - { zh: "公允价值", de: "beizulegender Zeitwert", en: "fair value" }
+  - { zh: "取得成本", de: "Anschaffungskosten", en: "acquisition cost" }
+  - { zh: "折旧", de: "Abschreibung", en: "depreciation" }
+  - { zh: "准备金", de: "Rückstellungen", en: "provisions" }
+  - { zh: "存货", de: "Vorräte", en: "inventory" }
+  - { zh: "收入", de: "Umsatzerlöse", en: "revenue" }
+  - { zh: "持续经营", de: "Fortführung der Unternehmenstätigkeit going concern", en: "going concern" }
+  - { zh: "期后事项", de: "Ereignisse nach dem Abschlussstichtag", en: "subsequent events" }
+  - { zh: "关联方", de: "nahestehende Personen", en: "related parties" }
+  - { zh: "增值税", de: "Umsatzsteuer", en: "value added tax" }
+  - { zh: "所得税", de: "Einkommensteuer", en: "income tax" }
+  - { zh: "公司所得税", de: "Körperschaftsteuer", en: "corporate income tax" }
+  - { zh: "工商税", de: "Gewerbesteuer", en: "trade tax" }
+  - { zh: "遗产税", de: "Erbschaftsteuer", en: "inheritance tax" }
+  - { zh: "税务审计", de: "Betriebsprüfung Außenprüfung", en: "tax audit" }
+  - { zh: "税务申报", de: "Steuererklärung", en: "tax return" }
+  - { zh: "税务筹划", de: "Steuerplanung Steuergestaltung", en: "tax planning" }
+  - { zh: "免税", de: "Steuerbefreiung", en: "tax exemption" }
+  - { zh: "破产", de: "Insolvenz", en: "insolvency" }
+  - { zh: "重整", de: "Sanierung Restrukturierung", en: "restructuring" }
+  - { zh: "破产撤销", de: "Insolvenzanfechtung", en: "insolvency avoidance" }
+  - { zh: "企业估值", de: "Unternehmensbewertung", en: "business valuation" }
+  - { zh: "折现现金流", de: "Discounted Cash Flow DCF", en: "discounted cash flow" }
+  - { zh: "资本成本", de: "Kapitalkosten", en: "cost of capital" }
+  - { zh: "加权平均资本成本", de: "WACC gewichtete durchschnittliche Kapitalkosten", en: "WACC" }
+  - { zh: "损益", de: "Gewinn Verlust", en: "profit and loss" }
+  - { zh: "股东权益", de: "Eigenkapital", en: "equity" }
+  - { zh: "债权人", de: "Gläubiger", en: "creditor" }
+  - { zh: "合同", de: "Vertrag", en: "contract" }
+  - { zh: "违约", de: "Pflichtverletzung", en: "breach of duty" }
+  - { zh: "损害赔偿", de: "Schadensersatz", en: "damages" }
+  - { zh: "保证", de: "Gewährleistung", en: "warranty" }
+  - { zh: "成本会计", de: "Kostenrechnung", en: "cost accounting" }
+  - { zh: "成本核算", de: "Kosten- und Leistungsrechnung", en: "cost and revenue accounting" }
+  - { zh: "投资", de: "Investition", en: "investment" }
+  - { zh: "融资", de: "Finanzierung", en: "financing" }
+  - { zh: "统计", de: "Statistik", en: "statistics" }
+  - { zh: "微观经济学", de: "Mikroökonomie", en: "microeconomics" }
+  - { zh: "宏观经济学", de: "Makroökonomie", en: "macroeconomics" }
+  - { zh: "通货膨胀", de: "Inflation", en: "inflation" }
+  - { zh: "考试", de: "Prüfung Examen", en: "exam" }

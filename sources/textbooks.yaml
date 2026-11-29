@@ -1,0 +1,143 @@
+# Candidate textbooks and commercial training material.
+#
+# IMPORTANT: This file is a *research checklist*, not a library. ISBNs, editions and
+# availability are deliberately left null where they were not verified. Do not invent
+# identifiers. Commercial material is BYOD-only: the user acquires it legally and
+# imports it locally; the project never downloads or redistributes it.
+version: 1
+last_updated: "2026-11-28"
+policy:
+  collection: prohibited
+  redistribution_allowed: false
+  external_api_allowed: false
+  import_mode: byod
+  note: >-
+    See docs/copyright-policy.md. Public accessibility does not equal a reuse license.
+    The collector must never bypass paywalls, login walls, DRM or CAPTCHAs.
+
+candidates:
+  - id: idw-wp-handbuch
+    title: WP Handbuch
+    publisher: IDW Verlag
+    authors: []
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [1]
+    priority: P1
+    status: needs_verification
+
+  - id: wp-examen-aufgaben-loesungen
+    title: Wirtschaftspruefungsexamen - Aufgaben und Loesungen
+    publisher: null
+    authors: []
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [1, 2, 3, 4]
+    priority: P1
+    status: needs_verification
+    note: "Title from project brief; bibliographic data not yet confirmed."
+
+  - id: graumann-pruefungswesen
+    title: Wirtschaftliches Pruefungswesen
+    publisher: null
+    authors: [Mathias Graumann]
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [1]
+    priority: P1
+    status: needs_verification
+
+  - id: coenenberg-jahresabschluss
+    title: Jahresabschluss und Jahresabschlussanalyse
+    publisher: null
+    authors: [Adolf G. Coenenberg, Axel Haller, Wolfgang Schultze]
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [1, 2]
+    priority: P1
+    status: needs_verification
+
+  - id: beck-bilanz-kommentar
+    title: Beck'scher Bilanz-Kommentar
+    publisher: C.H. Beck
+    authors: []
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [1, 4]
+    priority: P1
+    status: needs_verification
+
+  - id: idw-pruefungsstandards
+    title: IDW Pruefungsstandards
+    publisher: IDW Verlag
+    authors: [IDW]
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [1]
+    priority: P1
+    status: needs_verification
+    note: "Copyrighted; never harvested. Free summaries on idw.de are separately licensed."
+
+  - id: woehe-bwl
+    title: Einfuehrung in die Allgemeine Betriebswirtschaftslehre
+    publisher: Vahlen
+    authors: [Günter Wöhe, Ulrich Döring, Gerrit Brösel]
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [2]
+    priority: P1
+    status: needs_verification
+
+  - id: gruene-reihe-steuerrecht
+    title: Gruene Reihe Steuerrecht
+    publisher: null
+    authors: []
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [4]
+    priority: P2
+    status: needs_verification
+
+  - id: blaue-reihe-steuerrecht
+    title: Blaue Reihe Steuerrecht
+    publisher: null
+    authors: []
+    isbn: null
+    edition: null
+    year: null
+    access: commercial
+    electronic_edition: unknown
+    exam_modules: [4]
+    priority: P2
+    status: needs_verification
+
+import_workflow:
+  - "User obtains the document legally."
+  - "wpxr import <file> --type textbook --license byod-user --rights user_declared"
+  - "wpxr ingest <document_id>"
+  - "Optional and explicit: wpxr rights set <document_id> --external-api allow --acknowledge"
+  - "Tokenised chunks never leave the machine unless that opt-in exists."

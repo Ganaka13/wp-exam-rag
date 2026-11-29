@@ -1,0 +1,35 @@
+"""Optional reranking stage."""
+
+from __future__ import annotations
+
+from ..logging import get_logger
+from ..models import RetrievedChunk
+from ..providers.base import Reranker
+
+log = get_logger(__name__)
+
+
+def rerank_chunks(
+    query: str,
+    chunks: list[RetrievedChunk],
+    reranker: Reranker,
+    top_n: int = 8,
+    max_chars: int = 3000,
+) -> list[RetrievedChunk]:
+    if not chunks:
+        return []
+    if reranker.name == "none" or len(chunks) == 1:
+        return chunks[:top_n]
+    documents = [chunk.chunk.text[:max_chars] for chunk in chunks]
+    try:
+        ranked = reranker.rerank(query, documents, top_n=top_n)
+    except Exception as exc:  # noqa: BLE001 - reranking is optional
+        log.warning("reranking failed (%s); keeping fusion order", exc)
+        return chunks[:top_n]
+    out: list[RetrievedChunk] = []
+    for index, score in ranked:
+        if index < 0 or index >= len(chunks):
+            continue
+        original = chunks[index]
+        out.append(original.model_copy(update={"rerank_score": score}))
+    return out or chunks[:top_n]

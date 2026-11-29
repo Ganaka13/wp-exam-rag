@@ -1,0 +1,115 @@
+# Evaluation
+
+Two different things are measured, and they must not be mixed:
+
+1. **Retrieval quality** (`evaluation/retrieval_benchmark.py`) — free, no LLM.
+2. **Answer grounding / honesty** (`evaluation/deepeval_wpk.py`) — LLM-judged, costs money.
+
+WPK exam papers are used **only as evaluation input**, never ingested into the
+knowledge base. `wpxr collect wpk --eval-only` stores them under `data/eval/`, writes a
+manifest and does not create document/chunk rows.
+
+## 1. Retrieval benchmark
+
+```bash
+wpxr collect laws --laws HGB,BGB,GmbHG,AO,EStG
+wpxr ingest --all && wpxr index
+python evaluation/retrieval_benchmark.py --k 5
+```
+
+Question file: `evaluation/test_questions.jsonl` — questions + expected
+law/section/absatz, **no reference answers** (leakage guard). Metrics: recall@k, MRR.
+
+Last local run (28 laws, 11.9k indexed chunks, `hash` embeddings): **recall@5 = 1.0,
+MRR = 1.0** on 5 project-authored questions. This only proves the plumbing works for
+exact-citation queries, not semantic quality; re-run with a real embedding model.
+
+## 2. WPK-only evaluation set
+
+```bash
+# rights: WPK papers stay out of the DB and out of the public repo
+wpxr collect wpk --range 2019-2023 --limit 5 --eval-only
+python evaluation/build_wpk_eval.py
+```
+
+Outputs `evaluation/datasets/wpk_exam_cases.jsonl` (git-ignored, contains exam text):
+
+```json
+{
+  "id": "wpk-2026-t1-m1-a1",
+  "input": "WPK-Prüfungsaufgabe 2026 Termin 1 Modul 1 – Aufgabe 1: ...",
+  "expected_output": null,
+  "metadata": {"exam_year": 2026, "module": "1", "source_url": "...", "external_api_allowed": false}
+}
+```
+
+Why no `expected_output`: WPK does not publish official solutions. Inventing one would
+contaminate the benchmark. Use metrics that work without golden answers.
+
+## 3. DeepEval run
+
+```bash
+uv pip install "deepeval>=2.0"        # or: uv sync --extra eval
+python evaluation/deepeval_wpk.py --limit 2 --allow-exam-content
+```
+
+`--allow-exam-content` is mandatory: with a remote judge, the exam task text leaves the
+machine. WPK material is unknown-rights, so this is an explicit, per-run opt-in (the
+same principle as `wpxr rights … --acknowledge`).
+
+Metrics and what they mean here:
+
+| Metric | Question it answers | Caveat |
+|---|---|---|
+| AnswerRelevancy | Does the answer address the task? | Doesn't judge legal correctness |
+| Faithfulness | Is every claim supported by retrieved excerpts? | 1.0 can still be a bad answer if retrieval is irrelevant |
+| ContextualRelevancy | Was the retrieved context on-topic? | Low score = retrieval problem, not answer problem |
+| GEval "Citation & legal-version honesty" | Are `[S#]` used correctly, are missing law versions flagged, is it labelled as AI study support? | Rubric-based, judge-model dependent |
+
+Answers are cached in `evaluation/datasets/wpk_answers.jsonl`, so metric experiments do
+not re-pay for the RAG call. Delete the file to regenerate answers.
+
+### Latest run (2026-11-28, Qwen3-Embedding-4B + bge-reranker-v2-m3, DeepSeek `deepseek-v4-pro`)
+
+Eval set: **298 cases** from WPK 2019–2023 + 2026 (module 1–4), built with
+`evaluation/build_wpk_eval.py`. Two PDFs have no text layer and were skipped (OCR gap).
+Exam PDFs are **not** in the knowledge base; the eval script refuses to run if they are.
+
+| Case | Answer Relevancy | Faithfulness | Contextual Relevancy | GEval citation/version honesty |
+|---|---|---|---|---|
+| `wpk-2023-Termin2-m1-…-a1` (Schuldenkonsolidierung, HGB) | n/a* | 1.000 | 0.375 | 0.500 |
+| `wpk-2023-Termin1-m4-…-a5` (Kopfhörer, UStG) | n/a* | 1.000 | 0.261 | 0.600 |
+
+\* AnswerRelevancy asks the judge for a long JSON list of statements; with long answers and
+a reasoning judge the response is truncated (`Invalid JSON: EOF ...`). It is reported as
+unavailable rather than fabricated. Use a non-reasoning judge or a smaller answer for this
+metric.
+
+What changed and why:
+
+- **Dense weight fixed**: dense-only hits (e.g. `HGB § 303`) used to fall out of the
+  candidate list because BM25's weight dominated. Dense now gets weight 2.0 vs BM25 1.0
+  (`HYBRID_ALPHA` scales it); §303 is in the top-2 after reranking.
+- **Local reranker enabled** (`BAAI/bge-reranker-v2-m3`, bf16, ~1.1 GB, fits next to the
+  4B embedding model at ~9.2 GB VRAM). First call downloads/loads (~3 min); later calls
+  are ~0.2–2 s.
+- **Long exam prompts are condensed** for retrieval only (`rag/query.py`): heading,
+  opening sentences and frequent content words instead of 4–8k characters of narrative.
+- **Citation guard**: citations in the answer that are absent from the retrieved
+  excerpts are flagged as unverified (e.g. `HGB § 253` in a §303 consolidation answer).
+  Faithfulness does not catch this; the guard makes it visible.
+- **Prompt hardening**: paragraphs not present in the excerpts must not be cited as
+  `[S#]`; gaps must be named instead of filled with general knowledge.
+
+Remaining diagnosis: Contextual Relevancy is still low. Module 2 (BWL/VWL) has no
+textbook corpus at all; IFRS tasks have no IFRS text; and long tasks span several
+legal issues, so 8 excerpts cannot cover everything. Next: collect
+`32023R1803` (EU-adopted IFRS), BMF Steuerhandbuch, and add a BWL/VWL textbook.
+
+## 4. Test-data rules
+
+- Never ingest eval PDFs (`--eval-only` exists for that reason).
+- Never commit `evaluation/datasets/` or `data/eval/` (exam text, rights unknown).
+- Keep `expected_output` empty unless you have a lawfully usable official solution.
+- Separate "open-book retrieval" (context provided) from "closed-book solving" when
+  reporting results; otherwise numbers are not comparable.
