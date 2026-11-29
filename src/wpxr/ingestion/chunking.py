@@ -310,7 +310,7 @@ def chunk_blocks(
         text = "\n".join(buffer).strip()
         if text:
             path = " > ".join(title for _, title in heading_stack) or section_title or "Dokument"
-            for index, piece in enumerate(_windows(text, max_chars, overlap)):
+            for piece in _windows(text, max_chars, overlap):
                 chunks.append(
                     _make(
                         doc,
@@ -318,7 +318,7 @@ def chunk_blocks(
                         path=path,
                         kind=StructureKind.BLOCK,
                         ordinal=ordinal,
-                        key=f"blk-{index}",
+                        key=f"blk-{ordinal}",
                         title=heading_stack[-1][1] if heading_stack else None,
                     )
                 )

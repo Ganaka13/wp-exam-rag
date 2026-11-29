@@ -235,18 +235,31 @@ sources:
     organization: Bundesministerium der Finanzen
     homepage: https://www.bundesfinanzministerium.de/
     kind: official
-    status: partially_verified
-    verified_at: "2026-11-28"
+    status: verified
+    verified_at: "2026-11-29"
     license: official-work-de
-    rights_status: unknown
-    redistribution_allowed: false
-    external_api_allowed: false
-    allowed_hosts: [www.bundesfinanzministerium.de]
+    rights_status: official_work
+    redistribution_allowed: true
+    external_api_allowed: true
+    allowed_hosts: [www.bundesfinanzministerium.de, esth.bundesfinanzministerium.de]
     verification:
-      - url: https://www.bundesfinanzministerium.de/
+      - url: https://esth.bundesfinanzministerium.de/
         http_status: 200
-        note: homepage reachable; no stable document search URL verified yet
-    endpoints: []
+        note: Amtliches Einkommensteuer-Handbuch 2025 root (886 KB HTML with TOC)
+      - url: https://www.bundesfinanzministerium.de/Web/DE/Service/Publikationen/publikationen.html
+        http_status: 200
+        note: publications index
+    endpoints:
+      - id: esth
+        url: https://esth.bundesfinanzministerium.de/
+        format: html
+        document_type: index
+        verified: true
+      - id: publications
+        url: https://www.bundesfinanzministerium.de/Web/DE/Service/Publikationen/publikationen.html
+        format: html
+        document_type: index
+        verified: true
     notes: >-
       Document discovery is NOT implemented because no stable listing endpoint has been
       verified. Use a curated manifest (sources/manifests/bmf.yaml) with explicit URLs.
@@ -256,14 +269,23 @@ sources:
     organization: Bundesfinanzhof
     homepage: https://www.bundesfinanzhof.de/
     kind: official
-    status: needs_verification
-    verified_at: null
+    status: verified
+    verified_at: "2026-11-29"
     license: official-work-de
-    rights_status: unknown
-    redistribution_allowed: false
-    external_api_allowed: false
+    rights_status: official_work
+    redistribution_allowed: true
+    external_api_allowed: true
     allowed_hosts: [www.bundesfinanzhof.de]
-    endpoints: []
+    verification:
+      - url: https://www.bundesfinanzhof.de/de/entscheidungen/entscheidungen-online/
+        http_status: 200
+        note: decision list with direct /de/entscheidung/entscheidungen-online/detail/... links
+    endpoints:
+      - id: decisions-online
+        url: https://www.bundesfinanzhof.de/de/entscheidungen/entscheidungen-online/
+        format: html
+        document_type: index
+        verified: true
     notes: >-
       Decision database / citation format not verified. Curated manifest only.
       Do not invent URLs for this source.
@@ -306,6 +328,34 @@ sources:
       Files imported by the user with `wpxr import`. Fetching is impossible by design
       (no allowed hosts). External API transfer is denied unless the user explicitly
       runs `wpxr rights set <id> --external-api allow --acknowledge`.
+
+  - id: wikibooks
+    name: Wikibooks (German OER textbooks)
+    organization: Wikimedia community
+    homepage: https://de.wikibooks.org/
+    kind: open_access
+    status: verified
+    verified_at: "2026-11-29"
+    license: cc-by-sa-4.0
+    rights_status: open_license
+    redistribution_allowed: true
+    external_api_allowed: true
+    allowed_hosts: [de.wikibooks.org]
+    verification:
+      - url: https://de.wikibooks.org/wiki/Statistik
+        http_status: 200
+        note: served with a descriptive User-Agent (Wikimedia UA policy)
+      - url: https://de.wikibooks.org/wiki/Mikro%C3%B6konomie
+        http_status: 200
+    endpoints:
+      - id: page-html
+        url_template: https://de.wikibooks.org/wiki/{page}
+        format: html
+        document_type: textbook
+        verified: true
+    notes: >-
+      CC BY-SA 4.0: attribution required, share-alike for derived material. Content is
+      basic and not WP-exam-specific; use it only for module 2 fundamentals.
 
   - id: idw
     name: Institut der Wirtschaftspruefer (IDW Pruefungsstandards)

@@ -1,0 +1,26 @@
+source_id: wikibooks
+documents:
+- url: https://de.wikibooks.org/wiki/Statistik
+  title: 'Wikibooks: Statistik'
+  document_type: textbook
+  language: de
+  license: cc-by-sa-4.0
+  verified_at: '2026-11-29'
+- url: https://de.wikibooks.org/wiki/Mikro%C3%B6konomie
+  title: 'Wikibooks: Mikroökonomie'
+  document_type: textbook
+  language: de
+  license: cc-by-sa-4.0
+  verified_at: '2026-11-29'
+- url: https://de.wikibooks.org/wiki/Betriebswirtschaft
+  title: 'Wikibooks: Betriebswirtschaft'
+  document_type: textbook
+  language: de
+  license: cc-by-sa-4.0
+  verified_at: '2026-11-29'
+- url: https://de.wikibooks.org/wiki/Internes_Rechnungswesen
+  title: 'Wikibooks: Internes Rechnungswesen'
+  document_type: textbook
+  language: de
+  license: cc-by-sa-4.0
+  verified_at: '2026-11-29'

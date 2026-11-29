@@ -106,3 +106,24 @@ wpxr verify-sources --network           # live HTTP checks -> reports/source_inv
 When adding a source: record `verified_at`, exact URL, HTTP status, content type and the
 rights reasoning. If any of those is unknown, keep `status: needs_verification` and
 `rights_status: unknown`. Never add a guessed URL or ISBN.
+
+## Added 2026-11-29
+
+| Source | What was verified | Rights | Ingested |
+|---|---|---|---|
+| EUR-Lex `32023R1803` | 200, `application/xhtml+xml`, 13.3 MB German XHTML (EU-adopted IFRS) | EU reuse policy | 1 doc, 8,638 chunks |
+| BMF Einkommensteuer-Handbuch 2025 (`esth.bundesfinanzministerium.de`) | root 200 (886 KB TOC); 29 curated paragraph pages via manifest (EStG §§1–50a) | official work (UrhG §5) | 29 docs |
+| BFH `entscheidungen-online` | list page 200; 10 recent decision URLs via manifest | official work | 10 docs |
+| Wikibooks DE (Statistik, Mikroökonomie, Betriebswirtschaft, Internes Rechnungswesen) | 200 with a descriptive User-Agent (Wikimedia policy); CC BY-SA 4.0 | open license, attribution + share-alike | 4 docs |
+
+**Caveats**
+
+- The BMF handbook is a tax commentary/administrative guidance, not a statute. It is
+  stored with `official-work-de`; third-party content inside the pages must still be
+  checked before redistribution.
+- Wikibooks is basic OER, not WP-exam-level; it covers module-2 fundamentals only.
+- OpenStax PDFs were **not** used: the accounting/economics titles are CC BY-NC-SA, and
+  the CDN rejects direct downloads without a signed URL. Do not treat them as available
+  just because the book page is public.
+- `esth/` (with path) returns 404; use the root `https://esth.bundesfinanzministerium.de/`.
+- BMF/BFH are fetched via curated manifests (`sources/manifests/`), not crawled.

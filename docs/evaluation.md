@@ -106,6 +106,35 @@ textbook corpus at all; IFRS tasks have no IFRS text; and long tasks span severa
 legal issues, so 8 excerpts cannot cover everything. Next: collect
 `32023R1803` (EU-adopted IFRS), BMF Steuerhandbuch, and add a BWL/VWL textbook.
 
+### 9-case baseline (2026-11-29, corpus: 28 laws + IFRS 2023/1803 + BMF EStH + BFH + Wikibooks)
+
+Answer model: `deepseek-v4-pro` (thinking disabled). Judge: `deepseek-flash` (thinking disabled).
+Metrics: Faithfulness, ContextualRelevancy, GEval (AnswerRelevancy omitted: its long JSON
+output truncates with long answers and would report `n/a`).
+
+| Case | Module | Faithfulness | Contextual Relevancy | GEval |
+|---|---|---|---|---|
+| IFRS-Konzernabschluss I | 1 | 0.811 | 0.167 | 0.600 |
+| Schuldenkonsolidierung HGB | 1 | 1.000 | 0.438 | 0.600 |
+| Währungsumrechnung HGB | 1 | 0.913 | 0.286 | 0.700 |
+| Statische Investitionsrechnung | 2 | 1.000 | 0.000 | 0.800 |
+| Ausgangsfall (Wirtschaftsrecht) | 3 | n/a | 0.160 | 0.700 |
+| Hochbau AG (Wirtschaftsrecht) | 3 | 1.000 | 0.103 | 0.600 |
+| Kopfhörer „Alex“ (USt) | 4 | 1.000 | 0.471 | 0.300 |
+| Personengesellschaften (ESt/GewSt) | 4 | 1.000 | 0.714 | 0.400 |
+| Verbindliche Auskunft (AO) | 4 | 1.000 | 0.067 | 0.400 |
+| **Mean (n=8/9/9)** | | **0.966** | **0.267** | **0.567** |
+
+Diagnosis:
+
+- **Faithfulness is high** — answers stay consistent with retrieved excerpts.
+- **Contextual Relevancy is the bottleneck** (0.27): a 4–8k character exam task spans
+  several issues; 8 excerpts cannot cover all of them. Tax tasks (0.07–0.71) vary most.
+- **GEval 0.57**: often correct but still cites paragraphs outside the excerpts; the
+  citation guard now flags these as warnings instead of hiding them.
+- Module 2 remains weak (0.0 context): Wikibooks provides only basic fundamentals,
+  not WP-level cost accounting/investment content.
+
 ## 4. Test-data rules
 
 - Never ingest eval PDFs (`--eval-only` exists for that reason).

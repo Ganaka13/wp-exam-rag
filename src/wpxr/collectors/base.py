@@ -436,6 +436,10 @@ class BaseCollector(ABC):
             base = base / law_slug
         base.mkdir(parents=True, exist_ok=True)
         target = base / self._safe_name(name)
+        if target.suffix.lower() in {".html", ".htm", ".xhtml"}:
+            # Many sources use generic filenames (inhalt.html, index.html) in different
+            # directories; keep them apart with a short URL hash.
+            target = base / f"{target.stem}-{sha256_bytes(ref.url.encode())[:8]}{target.suffix}"
         target.write_bytes(result.content)
         return target
 
@@ -448,6 +452,10 @@ class BaseCollector(ABC):
         base = self.settings.eval_dir / self.source_id / (self.subdir or "")
         base.mkdir(parents=True, exist_ok=True)
         target = base / self._safe_name(name)
+        if target.suffix.lower() in {".html", ".htm", ".xhtml"}:
+            # Many sources use generic filenames (inhalt.html, index.html) in different
+            # directories; keep them apart with a short URL hash.
+            target = base / f"{target.stem}-{sha256_bytes(ref.url.encode())[:8]}{target.suffix}"
         target.write_bytes(result.content)
         return target
 

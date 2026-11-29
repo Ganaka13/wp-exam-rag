@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "true")
 # deepseek-v4-pro is a reasoning model; metric prompts can take >90s.
-os.environ.setdefault("DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE", "300")
+os.environ.setdefault("DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE", "180")
 
 from wpxr.config import get_settings  # noqa: E402
 from wpxr.rag.pipeline import RAGPipeline  # noqa: E402
@@ -45,7 +45,7 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def judge_model(settings):
+def judge_model(settings, override: str | None = None):
     """DeepEval judge backed by our OpenAI-compatible adapter.
 
     Using the adapter (instead of deepeval's GPTModel) lets us pass provider-specific
@@ -60,7 +60,7 @@ def judge_model(settings):
     class OpenAICompatJudge(DeepEvalBaseLLM):
         def __init__(self, cfg):
             self.cfg = cfg
-            self.model_name = cfg.llm_model or "unknown"
+            self.model_name = override or cfg.llm_model or "unknown"
             self.base_url = (cfg.llm_base_url or "").rstrip("/")
             self.api_key = cfg.llm_api_key.get_secret_value() if cfg.llm_api_key else None
             super().__init__(self.model_name)
@@ -76,7 +76,7 @@ def judge_model(settings):
                 "model": self.model_name,
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0,
-                "max_tokens": max(self.cfg.llm_max_output_tokens, 16384),
+                "max_tokens": 4096,
                 **(self.cfg.llm_extra_body or {}),
             }
             headers = {"Content-Type": "application/json"}
@@ -120,6 +120,14 @@ def main() -> int:
     parser.add_argument("--answers", default="evaluation/datasets/wpk_answers.jsonl")
     parser.add_argument("--limit", type=int, default=2)
     parser.add_argument("--only-id", default=None, help="Comma-separated case ids to run")
+    parser.add_argument(
+        "--judge-model", default=None, help="Override judge model (default: LLM_MODEL)"
+    )
+    parser.add_argument(
+        "--metrics",
+        default="answer_relevancy,faithfulness,contextual_relevancy,geval",
+        help="Comma-separated subset: answer_relevancy,faithfulness,contextual_relevancy,geval",
+    )
     parser.add_argument("--output", default="evaluation/datasets/deepeval_wpk_results.json")
     parser.add_argument("--exam-date", default=None, help="Optional legal cut-off date (ISO)")
     parser.add_argument(
@@ -172,16 +180,27 @@ def main() -> int:
             f"({len(exam_docs)} documents). This leaks evaluation material into retrieval.\n"
             "Remove them from the catalog or re-run with --allow-exam-in-kb if you really mean it."
         )
-    model = judge_model(settings)
+    model = judge_model(settings, args.judge_model)
 
     answers_path = Path(args.answers)
     cached = {row["id"]: row for row in load_jsonl(answers_path)}
 
-    metrics = [
-        AnswerRelevancyMetric(threshold=0.7, model=model, async_mode=False, verbose_mode=False),
-        FaithfulnessMetric(threshold=0.7, model=model, async_mode=False, verbose_mode=False),
-        ContextualRelevancyMetric(threshold=0.5, model=model, async_mode=False, verbose_mode=False),
-        GEval(
+    selected = {part.strip() for part in args.metrics.split(",") if part.strip()}
+    metrics = []
+    if "answer_relevancy" in selected:
+        metrics.append(
+            AnswerRelevancyMetric(threshold=0.7, model=model, async_mode=False, verbose_mode=False)
+        )
+    if "faithfulness" in selected:
+        metrics.append(
+            FaithfulnessMetric(threshold=0.7, model=model, async_mode=False, verbose_mode=False)
+        )
+    if "contextual_relevancy" in selected:
+        metrics.append(
+            ContextualRelevancyMetric(threshold=0.5, model=model, async_mode=False, verbose_mode=False)
+        )
+    if "geval" in selected:
+        metrics.append(GEval(
             name="Citation & legal-version honesty",
             criteria=(
                 "Bewerte, ob die Antwort (a) ausschließlich auf die bereitgestellten Auszüge gestützt ist "
@@ -198,8 +217,9 @@ def main() -> int:
             threshold=0.7,
             model=model,
             async_mode=False,
-        ),
-    ]
+        ))
+    if not metrics:
+        raise SystemExit("No metrics selected.")
 
     results = []
     for case in cases:
@@ -258,7 +278,7 @@ def main() -> int:
             "mean": round(sum(values) / len(values), 4) if values else None,
             "n": len(values),
         }
-    payload = {"summary": summary, "results": results, "judge_model": settings.llm_model}
+    payload = {"summary": summary, "results": results, "judge_model": args.judge_model or settings.llm_model}
     out = Path(args.output)
     if not out.is_absolute():
         out = ROOT / out

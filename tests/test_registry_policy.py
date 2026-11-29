@@ -34,10 +34,14 @@ def test_unknown_license_falls_back_to_unknown(registry):
 
 
 def test_source_cannot_be_more_permissive_than_license(registry):
-    # bmf uses official-work-de but the source itself is unverified -> must stay denied
-    rights = registry.rights("bmf")
+    # IDW is copyrighted and its source policy denies transfer; an official-work
+    # license override must not bypass that ceiling.
+    rights = registry.rights("idw", "official-work-de")
     assert rights.external_api_allowed is False
     assert rights.redistribution_allowed is False
+
+    # Verified official sources may allow it.
+    assert registry.rights("bmf").external_api_allowed is True
 
 
 def test_host_allowlist_enforced(registry):

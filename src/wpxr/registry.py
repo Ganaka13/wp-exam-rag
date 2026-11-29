@@ -132,7 +132,17 @@ class SourceRegistry:
         src = self.source(source_id)
         effective_license = license_id or src.license
         if license_id and license_id != src.license:
-            return self.license(license_id).as_rights()
+            # A per-document license may grant more than the default, but the source
+            # policy is still a hard ceiling (verified hosts, rights decisions).
+            rights = self.license(license_id).as_rights()
+            rights.redistribution_allowed = (
+                rights.redistribution_allowed and src.redistribution_allowed
+            )
+            rights.external_api_allowed = rights.external_api_allowed and src.external_api_allowed
+            if src.rights_status == RightsStatus.UNKNOWN:
+                rights.redistribution_allowed = False
+                rights.external_api_allowed = False
+            return rights
         rights = self.license(effective_license).as_rights()
         # Never let a source entry be *less* restrictive than its license.
         rights.redistribution_allowed = rights.redistribution_allowed and src.redistribution_allowed
