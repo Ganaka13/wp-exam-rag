@@ -135,6 +135,32 @@ Diagnosis:
 - Module 2 remains weak (0.0 context): Wikibooks provides only basic fundamentals,
   not WP-level cost accounting/investment content.
 
+### 20-case baseline (2026-11-29, full WPK archive 2004–2026)
+
+Eval set now has **1,064 unique cases** from 361 eval-only PDFs (23 years, modules 1–4;
+5 scanned PDFs skipped). Sample: 20 cases, 5 per module, years 2019–2026.
+Answer model `deepseek-v4-pro` (thinking disabled), judge `deepseek-flash` (thinking disabled).
+Metrics: ContextualRelevancy + GEval (Faithfulness was 0.966 on the earlier 9-case run).
+
+| Module | Contextual Relevancy | GEval citation/version honesty |
+|---|---|---|
+| 1 — Prüfungswesen (IFRS/ISA/HGB) | 0.072 | 0.66 |
+| 2 — BWL/VWL (OER only) | 0.186 | 0.66 |
+| 3 — Wirtschaftsrecht | 0.361 | 0.56 |
+| 4 — Steuerrecht (EStH + UStH + AO-Handbuch) | 0.237 | 0.60 |
+| **Overall (n=20)** | **0.214** | **0.620** |
+
+Interpretation:
+
+- Module 3 is strongest (statutes + BGB/HGB text align well with the tasks).
+- Module 1 stays weak despite IFRS `32023R1803`: 2026 tasks combine IFRS, ISA [DE] 315
+  and audit judgment; 8 excerpts cannot cover them, and ISA/IDW standards are not in
+  the corpus (copyright).
+- Module 4 is better than before the handbooks but still limited: UStH/AO pages are
+  huge and a single chunk covers only a slice of a multi-part tax task.
+- GEval 0.62: answers are mostly grounded but still cite paragraphs not present in the
+  excerpts; the citation guard exposes this in warnings instead of hiding it.
+
 ## 4. Test-data rules
 
 - Never ingest eval PDFs (`--eval-only` exists for that reason).

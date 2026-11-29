@@ -241,7 +241,7 @@ sources:
     rights_status: official_work
     redistribution_allowed: true
     external_api_allowed: true
-    allowed_hosts: [www.bundesfinanzministerium.de, esth.bundesfinanzministerium.de]
+    allowed_hosts: [www.bundesfinanzministerium.de, esth.bundesfinanzministerium.de, usth.bundesfinanzministerium.de, ao.bundesfinanzministerium.de]
     verification:
       - url: https://esth.bundesfinanzministerium.de/
         http_status: 200
@@ -249,6 +249,12 @@ sources:
       - url: https://www.bundesfinanzministerium.de/Web/DE/Service/Publikationen/publikationen.html
         http_status: 200
         note: publications index
+      - url: https://usth.bundesfinanzministerium.de/
+        http_status: 200
+        note: Amtliche Umsatzsteuer-Handausgabe 2024 (359 KB TOC)
+      - url: https://ao.bundesfinanzministerium.de/
+        http_status: 200
+        note: Amtliches AO-Handbuch 2026 (1.44 MB TOC)
     endpoints:
       - id: esth
         url: https://esth.bundesfinanzministerium.de/

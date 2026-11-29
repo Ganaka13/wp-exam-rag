@@ -113,6 +113,8 @@ rights reasoning. If any of those is unknown, keep `status: needs_verification` 
 |---|---|---|---|
 | EUR-Lex `32023R1803` | 200, `application/xhtml+xml`, 13.3 MB German XHTML (EU-adopted IFRS) | EU reuse policy | 1 doc, 8,638 chunks |
 | BMF Einkommensteuer-Handbuch 2025 (`esth.bundesfinanzministerium.de`) | root 200 (886 KB TOC); 29 curated paragraph pages via manifest (EStG §§1–50a) | official work (UrhG §5) | 29 docs |
+| BMF Umsatzsteuer-Handausgabe 2024 (`usth.bundesfinanzministerium.de`) | root 200 (359 KB TOC); 30 curated UStG paragraph pages | official work | 30 docs |
+| BMF AO-Handbuch 2026 with AEAO (`ao.bundesfinanzministerium.de`) | root 200 (1.44 MB TOC); 30 curated AO paragraph pages | official work | 30 docs |
 | BFH `entscheidungen-online` | list page 200; 10 recent decision URLs via manifest | official work | 10 docs |
 | Wikibooks DE (Statistik, Mikroökonomie, Betriebswirtschaft, Internes Rechnungswesen) | 200 with a descriptive User-Agent (Wikimedia policy); CC BY-SA 4.0 | open license, attribution + share-alike | 4 docs |
 

@@ -11,7 +11,8 @@ Status legend: `[x]` done and tested, `[~]` implemented but not validated end-to
       (5 ranges), WPK framework docs, EUR-Lex/CELLAR
 - [x] `sources/textbooks.yaml` and `open_access.yaml` as explicit *unverified* research lists
 - [x] `wpxr verify-sources --network` → `reports/source_inventory.csv`
-- [x] BMF Einkommensteuer-Handbuch 2025: 29 paragraph pages collected via manifest
+- [x] BMF Einkommensteuer-Handbuch 2025: 29 paragraph pages
+- [x] BMF Umsatzsteuer-Handausgabe 2024 (30 pages) + AO-Handbuch 2026/AEAO (30 pages)
 - [x] BFH decisions-online: 10 recent decisions collected via manifest
 - [ ] Verify recht.bund.de bulk access (needed for historical law versions)
 - [ ] Verify OAPEN/DOAB/EconStor API endpoints and per-item licences
@@ -99,6 +100,7 @@ Status legend: `[x]` done and tested, `[~]` implemented but not validated end-to
 - [x] EU-adopted IFRS (CELEX 32023R1803) ingested: 8,638 chunks
 - [x] BMF EStH 2025 (29 pages), BFH (10 decisions), Wikibooks BWL (4 pages)
 - [x] 9-case DeepEval baseline (Faithfulness 0.97, Contextual 0.27, GEval 0.57)
+- [x] Full WPK eval archive: 1,064 cases; 20-case baseline (Contextual 0.21, GEval 0.62)
 - [x] Exam benchmark harness (citation hit rate; leakage guard stub)
 - [ ] Retrieval quality measurement on a labelled set (needs real corpus)
 - [ ] Legal-citation accuracy and historical-version accuracy measurement

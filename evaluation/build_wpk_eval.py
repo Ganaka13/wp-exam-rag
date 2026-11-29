@@ -31,11 +31,15 @@ MAX_INPUT_CHARS = 8000
 def load_manifest(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    rows = []
+    rows: dict[str, dict] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            rows.append(json.loads(line))
-    return rows
+        if not line.strip():
+            continue
+        item = json.loads(line)
+        key = item.get("source_url") or item.get("local_path") or item.get("document_id")
+        if key:
+            rows[key] = item
+    return list(rows.values())
 
 
 def build_cases(manifest: list[dict], max_input_chars: int = MAX_INPUT_CHARS) -> list[dict]:
@@ -113,6 +117,10 @@ def main() -> int:
         print("Run: wpxr collect wpk --range 2019-2023 --limit 5 --eval-only")
         return 1
     cases = build_cases(manifest, args.max_input_chars)
+    deduped: dict[str, dict] = {}
+    for case in cases:
+        deduped.setdefault(case["id"], case)
+    cases = list(deduped.values())
     if args.limit:
         cases = cases[: args.limit]
     out = Path(args.out)
