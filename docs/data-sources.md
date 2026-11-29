@@ -129,3 +129,22 @@ rights reasoning. If any of those is unknown, keep `status: needs_verification` 
   just because the book page is public.
 - `esth/` (with path) returns 404; use the root `https://esth.bundesfinanzministerium.de/`.
 - BMF/BFH are fetched via curated manifests (`sources/manifests/`), not crawled.
+
+## ISA [DE] / IDW standards — checked 2026-11-29
+
+| Candidate | Result | Decision |
+|---|---|---|
+| IAASB 2025 Handbook (`iaasb.org/publications/2025-handbook-...`) | page 200; digital access, "Copyright © IFAC, all rights reserved"; no free PDF download link on the page | **not ingested** — free access is not a redistribution licence, and we do not scrape the digital handbook |
+| Individual ISA pages (e.g. ISA 570 revised) | publication pages exist, but copyright is reserved; no clear reuse grant | not ingested |
+| IDW "ISA (DE)" product page (`idw.de/idw/verlautbarungen/isa-de/`) | 200, but it is a product page (paid German translation) | **BYOD only**; no free full text |
+| IDW Prüfungsstandards / WP Handbuch | paid, copyrighted | BYOD only |
+
+Consequence: module-1 ISA/IDW questions still have no authoritative corpus. Do not
+"fill" this with random summaries; either buy the standards and import them locally
+(`wpxr import … --type audit_standard`), or accept lower scores for those tasks.
+
+## USt/AO handbooks expanded
+
+`bmf_usth_2024.yaml` and `bmf_ao_2026.yaml` were expanded from 30 to **60 paragraph
+pages** each (still curated, not crawled). The AO handbook includes the AEAO
+(Anwendungserlass), which is the official administrative interpretation.

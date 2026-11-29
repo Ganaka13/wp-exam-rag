@@ -120,6 +120,12 @@ documents:
   language: de
   license: official-work-de
   verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/II-Steuerbefreiungen-und-Steuerverguetungen/Paragraf-5/inhalt.html
+  title: 'BMF UStH 2024: § 5 Steuerbefreiungen bei der Einfuhr'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
 - url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/II-Steuerbefreiungen-und-Steuerverguetungen/Paragraf-6/inhalt.html
   title: 'BMF UStH 2024: § 6 Ausfuhrlieferung'
   document_type: administrative_guidance
@@ -138,9 +144,33 @@ documents:
   language: de
   license: official-work-de
   verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/II-Steuerbefreiungen-und-Steuerverguetungen/Paragraf-7/inhalt.html
+  title: 'BMF UStH 2024: § 7 Lohnveredelung an Gegenständen der Ausfuhr'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/II-Steuerbefreiungen-und-Steuerverguetungen/Paragraf-8/inhalt.html
+  title: 'BMF UStH 2024: § 8 Umsätze für die Seeschifffahrt und für die Luftfahrt'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/II-Steuerbefreiungen-und-Steuerverguetungen/Paragraf-9/inhalt.html
+  title: 'BMF UStH 2024: § 9 Verzicht auf Steuerbefreiungen'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
 - url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-10/inhalt.html
   title: 'BMF UStH 2024: § 10 Bemessungsgrundlage für Lieferungen, sonstige Leistungen
     und innergemeinschaftliche Erwerbe'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-11/inhalt.html
+  title: 'BMF UStH 2024: § 11 Bemessungsgrundlage für die Einfuhr'
   document_type: administrative_guidance
   language: de
   license: official-work-de
@@ -184,6 +214,166 @@ documents:
   verified_at: '2026-11-29'
 - url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/IV-Steuer-und-Vorsteuer/Paragraf-14/inhalt.html
   title: 'BMF UStH 2024: § 14 Ausstellung von Rechnungen'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/IV-Steuer-und-Vorsteuer/Paragraf-14a/inhalt.html
+  title: 'BMF UStH 2024: § 14a Zusätzliche Pflichten bei der Ausstellung von Rechnungen
+    in besonderen Fällen'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/IV-Steuer-und-Vorsteuer/Paragraf-14b/inhalt.html
+  title: 'BMF UStH 2024: § 14b Aufbewahrung von Rechnungen'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/IV-Steuer-und-Vorsteuer/Paragraf-14c/inhalt.html
+  title: 'BMF UStH 2024: § 14c Unrichtiger oder unberechtigter Steuerausweis'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/IV-Steuer-und-Vorsteuer/Paragraf-15/inhalt.html
+  title: 'BMF UStH 2024: § 15 Vorsteuerabzug'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/IV-Steuer-und-Vorsteuer/Paragraf-15a/inhalt.html
+  title: 'BMF UStH 2024: § 15a Berichtigung des Vorsteuerabzugs'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-16/inhalt.html
+  title: 'BMF UStH 2024: § 16 Steuerberechnung, Besteuerungszeitraum und Einzelbesteuerung'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-17/inhalt.html
+  title: 'BMF UStH 2024: § 17 Änderung der Bemessungsgrundlage'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18/inhalt.html
+  title: 'BMF UStH 2024: § 18 Besteuerungsverfahren'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18a/inhalt.html
+  title: 'BMF UStH 2024: § 18a Zusammenfassende Meldung'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18b/inhalt.html
+  title: 'BMF UStH 2024: § 18b Gesonderte Erklärung innergemeinschaftlicher Lieferungen
+    und bestimmter sonstiger Leistungen im Besteuerungsverfahren'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18c/inhalt.html
+  title: 'BMF UStH 2024: § 18c Meldepflicht bei der Lieferung neuer Fahrzeuge'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18d/inhalt.html
+  title: 'BMF UStH 2024: § 18d Vorlage von Urkunden'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18e/inhalt.html
+  title: 'BMF UStH 2024: § 18e Bestätigungsverfahren'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18f/inhalt.html
+  title: 'BMF UStH 2024: § 18f Sicherheitsleistung'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18g/inhalt.html
+  title: 'BMF UStH 2024: § 18g Abgabe des Antrags auf Vergütung von Vorsteuerbeträgen
+    in einem anderen Mitgliedstaat'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18h/inhalt.html
+  title: 'BMF UStH 2024: § 18h Verfahren der Abgabe der Umsatzsteuererklärung für
+    einen anderen Mitgliedstaat'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18i/inhalt.html
+  title: 'BMF UStH 2024: § 18i Besonderes Besteuerungsverfahren für von nicht im Gemeinschaftsgebiet
+    ansässigen Unternehmern erbrachte sonstige Leistungen'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18j/inhalt.html
+  title: 'BMF UStH 2024: § 18j Besonderes Besteuerungsverfahren für den innergemeinschaftlichen
+    Fernverkauf, für Lieferungen innerhalb eines Mitgliedstaates über eine elektronische
+    Schn'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-18k/inhalt.html
+  title: 'BMF UStH 2024: § 18k Besonderes Besteuerungsverfahren für Fernverkäufe von
+    aus dem Drittlandsgebiet eingeführten Gegenständen in Sendungen mit einem Sachwert
+    von höchstens 150'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-19/inhalt.html
+  title: 'BMF UStH 2024: § 19 Besteuerung der Kleinunternehmer'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-20/inhalt.html
+  title: 'BMF UStH 2024: § 20 Berechnung der Steuer nach vereinnahmten Entgelten'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-21/inhalt.html
+  title: 'BMF UStH 2024: § 21 Besondere Vorschriften für die Einfuhrumsatzsteuer'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-21a/inhalt.html
+  title: 'BMF UStH 2024: § 21a Sonderregelungen bei der Einfuhr von Sendungen mit
+    einem Sachwert von höchstens 150 Euro'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-22/inhalt.html
+  title: 'BMF UStH 2024: § 22 Aufzeichnungspflichten'
+  document_type: administrative_guidance
+  language: de
+  license: official-work-de
+  verified_at: '2026-11-29'
+- url: https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/V-Besteuerung/Paragraf-22a/inhalt.html
+  title: 'BMF UStH 2024: § 22a Fiskalvertretung'
   document_type: administrative_guidance
   language: de
   license: official-work-de

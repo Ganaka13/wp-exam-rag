@@ -185,22 +185,34 @@ Example sub-queries produced for a 2023 consolidation task:
 - Konzernabschluss Schuldenkonsolidierung Buchungen 31.12.2022 ... Vortragsbuchungen
 ```
 
-Preliminary A/B (8 cases, 2026 modules 1–2, judge `deepseek-flash`, judge input truncated
-to 1,500 chars):
+20-case ablation (2026 modules 1–4, judge `deepseek-flash`, judge input 1,500 chars):
 
-| Arm | Query | Fusion | ContextualRelevancy mean | Latency |
+| Arm | Query | Fusion | ContextualRelevancy | Latency |
 |---|---|---|---|---|
-| A | heuristic | merge → one rerank | 0.186 | 2.88 s |
-| B | LLM sub-queries | rerank each sub-query → rank fusion | **0.249** | 2.12 s |
+| A | heuristic | merge → one rerank | 0.236 | 2.00 s |
+| B | LLM sub-queries | merge → one rerank | **0.324** | 3.31 s |
+| C | LLM sub-queries | rerank each → rank fusion | 0.321 | 1.80 s |
 
-Δ = **+0.063** on this small sample. Per-case: one task improved 0.18 → 0.56, one
-0.52 → 0.59, one 0.00 → 0.14; one slightly worsened 0.79 → 0.70; four stayed 0.00.
-One rewrite returned no queries and correctly fell back to the heuristic.
+Δ(B−A) = **+0.087**; Δ(C−A) = **+0.085**. Per module:
 
-**Caveat:** arm B changes two things at once (rewrite **and** per-sub-query rerank), and
-the judge sees only the first 1,500 characters of the task. Treat this as a positive
-signal, not proof. Keep `heuristic` as default; the next step is a 20-case ablation:
-A (heuristic+merge) vs B (LLM+merge) vs C (LLM+per-query).
+| Module | A heuristic | B LLM+merge | C LLM+per-query |
+|---|---|---|---|
+| 1 — Prüfungswesen | 0.172 | 0.205 | **0.217** |
+| 2 — BWL/VWL | 0.166 | 0.174 | **0.177** |
+| 3 — Wirtschaftsrecht | 0.334 | 0.469 | **0.478** |
+| 4 — Steuerrecht | 0.273 | **0.446** | 0.414 |
+
+Reading: the gain comes from **rewriting**, not from per-sub-query reranking. C is
+marginally worse than B overall (module 4 in particular) and adds complexity, so
+`RETRIEVAL_FUSION_MODE=merge_then_rerank` stays the default. This deployment enables
+`QUERY_REWRITE_PROVIDER=llm` in `.env`; the code default remains `heuristic` so a fresh
+clone never makes extra API calls.
+
+Caveats: (a) 20 cases only, judge input truncated to 1,500 chars; (b) the corpus was
+expanded (UStH/AO 30→60 pages each) **during** the run — BM25 saw the new pages, dense
+did not until the following index rebuild, so numbers are indicative and should be
+re-run on a frozen corpus. One rewrite returned no queries and fell back to heuristic
+(by design).
 
 ## 4. Test-data rules
 

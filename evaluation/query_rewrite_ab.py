@@ -44,9 +44,10 @@ def load_cases(path: Path) -> list[dict]:
     ]
 
 
-ARM_SETTINGS = {
-    "heuristic": "merge_then_rerank",
-    "llm": "rerank_per_query",
+ARMS = {
+    "heuristic": ("heuristic", "merge_then_rerank"),
+    "llm_merge": ("llm", "merge_then_rerank"),
+    "llm_per_query": ("llm", "rerank_per_query"),
 }
 
 
@@ -76,13 +77,19 @@ def main() -> int:
         threshold=0.5, model=judge, async_mode=False, verbose_mode=False
     )
 
-    rewriters = {"heuristic": HeuristicRewriter(), "llm": LLMRewriter(settings)}
+    llm_rewriter = LLMRewriter(settings)
+    rewriters = {
+        "heuristic": HeuristicRewriter(),
+        "llm_merge": llm_rewriter,
+        "llm_per_query": llm_rewriter,
+    }
     rows = []
     for case in cases:
         record = {"id": case["id"], "module": case["metadata"].get("module"), "arms": {}}
         for label, rewriter in rewriters.items():
             pipeline.rewriter = rewriter
-            pipeline.settings.retrieval_fusion_mode = ARM_SETTINGS[label]
+            _kind, fusion_mode = ARMS[label]
+            pipeline.settings.retrieval_fusion_mode = fusion_mode
             started = time.time()
             hits = pipeline.search(case["input"], use_rerank=True)
             contexts = [hit.chunk.text[:3000] for hit in hits]
@@ -104,7 +111,7 @@ def main() -> int:
                 "score": score,
                 "reason": reason,
                 "latency_s": round(latency, 2),
-                "fusion_mode": ARM_SETTINGS[label],
+                "fusion_mode": fusion_mode,
                 "top_labels": [
                     f"{hit.chunk.law_name or hit.chunk.document_type} § {hit.chunk.section or ''}".strip()
                     for hit in hits[:5]
@@ -112,11 +119,10 @@ def main() -> int:
                 "subqueries": subqueries,
             }
         rows.append(record)
-        print(
-            f"{case['id']}: heuristic={record['arms']['heuristic']['score']} "
-            f"llm={record['arms']['llm']['score']}",
-            flush=True,
+        scores = " ".join(
+            f"{name}={record['arms'][name]['score']}" for name in ARMS
         )
+        print(f"{case['id']}: {scores}", flush=True)
 
     def mean(label: str) -> float | None:
         values = [
@@ -134,16 +140,15 @@ def main() -> int:
         "judge_model": args.judge_model,
         "rewrite_model": args.rewrite_model,
         "judge_input_chars": args.judge_input_chars,
-        "heuristic_mean": mean("heuristic"),
-        "llm_mean": mean("llm"),
-        "delta": (
-            round(mean("llm") - mean("heuristic"), 4)
-            if mean("llm") is not None and mean("heuristic") is not None
-            else None
-        ),
-        "heuristic_latency": mean_latency("heuristic"),
-        "llm_latency": mean_latency("llm"),
     }
+    for name in ARMS:
+        summary[f"{name}_mean"] = mean(name)
+        summary[f"{name}_latency"] = mean_latency(name)
+    base = mean("heuristic")
+    if base is not None:
+        for name in ("llm_merge", "llm_per_query"):
+            value = mean(name)
+            summary[f"delta_{name}"] = round(value - base, 4) if value is not None else None
     out = Path(args.output)
     if not out.is_absolute():
         out = ROOT / out
