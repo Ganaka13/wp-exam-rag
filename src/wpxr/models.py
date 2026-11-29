@@ -237,6 +237,7 @@ class Answer(BaseModel):
     usage: TokenUsage = Field(default_factory=TokenUsage)
     cost_usd: float | None = None
     context_chunk_ids: list[str] = Field(default_factory=list)
+    query_subqueries: list[str] = Field(default_factory=list)
     external_api_used: bool = False
 
 

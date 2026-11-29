@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..config import Settings, get_settings
 from ..ingestion.versioning import resolve_applicable_date, version_warnings
@@ -22,6 +22,7 @@ from .generator import build_messages, generate
 from .hybrid_search import HybridRetriever
 from .query import plan_query
 from .reranking import rerank_chunks
+from .rewrite import QueryRewriter, create_rewriter
 
 log = get_logger(__name__)
 
@@ -34,6 +35,7 @@ class PreparedQuery:
     messages: list
     warnings: list[str]
     legal_date: str | None
+    subqueries: list[str] = field(default_factory=list)
 
 
 class RAGPipeline:
@@ -46,6 +48,7 @@ class RAGPipeline:
         embedding: EmbeddingProvider | None = None,
         reranker: Reranker | None = None,
         vector_store: VectorStore | None = None,
+        rewriter: QueryRewriter | None = None,
     ):
         self.settings = settings or get_settings()
         self.settings.ensure_dirs()
@@ -58,6 +61,7 @@ class RAGPipeline:
         self.reranker = reranker or create_reranker(self.settings)
         self.store = vector_store or build_vector_store(self.settings)
         self.retriever = HybridRetriever(self.db, self.embedding, self.store, self.settings)
+        self.rewriter = rewriter or create_rewriter(self.settings)
         self.last_context: BuiltContext | None = None
 
     # ------------------------------------------------------------------- llm
@@ -82,10 +86,10 @@ class RAGPipeline:
         exam_year: int | None = None,
         exam_date: str | None = None,
     ) -> list[RetrievedChunk]:
-        plan = plan_query(question)
+        plan, plans, _subqueries = self._plans(question)
         legal = resolve_applicable_date(exam_year, exam_date)
         filters = self._prepare_filters(filters, legal.applicable_date)
-        chunks = self.retriever.retrieve(plan, filters, top_k=top_k)
+        chunks = self.retriever.retrieve_multi(plans, filters, top_k=top_k)
         if use_rerank:
             chunks = rerank_chunks(
                 plan.expanded_query, chunks, self.reranker, top_n=self.settings.rerank_top_k
@@ -108,12 +112,12 @@ class RAGPipeline:
                 "PRIVATE_MODE=true verhindert die Nutzung eines externen LLM-Providers. "
                 "Konfigurieren Sie einen lokalen Provider oder deaktivieren Sie PRIVATE_MODE bewusst."
             )
-        plan = plan_query(question)
+        plan, plans, subqueries = self._plans(question)
         legal = resolve_applicable_date(exam_year, exam_date)
         remote = provider.is_remote
         filters = self._prepare_filters(filters, legal.applicable_date)
 
-        retrieved = self.retriever.retrieve(plan, filters)
+        retrieved = self.retriever.retrieve_multi(plans, filters)
         if use_rerank:
             retrieved = rerank_chunks(
                 plan.expanded_query, retrieved, self.reranker, top_n=self.settings.rerank_top_k
@@ -152,6 +156,7 @@ class RAGPipeline:
             messages=messages,
             warnings=warnings,
             legal_date=legal.applicable_date,
+            subqueries=subqueries,
         )
 
     # --------------------------------------------------------------------- ask
@@ -197,6 +202,7 @@ class RAGPipeline:
                 "type": "sources",
                 "citations": [c.model_dump() for c in prepared.context.citations],
                 "warnings": prepared.warnings,
+                "subqueries": prepared.subqueries,
             }
             collected: list[str] = []
             for token in prepared.provider.stream(prepared.messages):  # type: ignore[attr-defined]
@@ -250,8 +256,27 @@ class RAGPipeline:
             usage=usage,
             cost_usd=cost,
             context_chunk_ids=[c.chunk_id for c in prepared.context.used_chunks],
+            query_subqueries=prepared.subqueries,
             external_api_used=prepared.provider.is_remote,
         )
+
+    def _plans(self, question: str) -> tuple[object, list, list[str]]:
+        """Original plan + optional rewritten sub-query plans (deduplicated)."""
+        plan = plan_query(question)
+        plans = [plan]
+        texts = [plan.retrieval_text or question]
+        if self.rewriter.name != "none" and len(question) >= self.settings.query_rewrite_min_chars:
+            rewritten = self.rewriter.rewrite(question)
+            for subquery in rewritten.subqueries:
+                if not subquery.strip():
+                    continue
+                subplan = plan_query(subquery)
+                text = subplan.retrieval_text or subquery
+                if text in texts:
+                    continue
+                texts.append(text)
+                plans.append(subplan)
+        return plan, plans, texts
 
     def _prepare_filters(self, filters: SearchFilters | None, legal_date: str | None) -> SearchFilters:
         # Rights are enforced in the context builder, not by dropping candidates:

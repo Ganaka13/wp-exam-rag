@@ -129,6 +129,32 @@ class HybridRetriever:
             )
         return result
 
+    def retrieve_multi(
+        self,
+        plans: list[QueryPlan],
+        filters: SearchFilters | None = None,
+        top_k: int | None = None,
+        per_method_k: int = 40,
+    ) -> list[RetrievedChunk]:
+        """Retrieve for several sub-queries and merge with reciprocal-rank-style sums."""
+        top_k = top_k or self.settings.retrieval_top_k
+        merged: dict[str, RetrievedChunk] = {}
+        for plan in plans:
+            for item in self.retrieve(
+                plan, filters, top_k=max(top_k, 20), per_method_k=per_method_k
+            ):
+                existing = merged.get(item.chunk.chunk_id)
+                if existing is None:
+                    merged[item.chunk.chunk_id] = item
+                else:
+                    existing.score += item.score
+                    for key, value in item.scores.items():
+                        existing.scores[key] = max(
+                            existing.scores.get(key, float("-inf")), value
+                        )
+        ordered = sorted(merged.values(), key=lambda item: item.score, reverse=True)
+        return ordered[:top_k]
+
     def _exact_lookup(self, citation: ParsedCitation, filters: SearchFilters) -> list[tuple[str, float]]:
         if not citation.law or not citation.sections:
             return []

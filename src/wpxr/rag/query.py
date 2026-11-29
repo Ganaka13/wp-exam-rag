@@ -75,6 +75,7 @@ class QueryPlan:
     citations: list[ParsedCitation] = field(default_factory=list)
     fts_query: str = ""
     retrieval_text: str = ""
+    subqueries: list[str] = field(default_factory=list)
 
     @property
     def expanded_query(self) -> str:

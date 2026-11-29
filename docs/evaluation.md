@@ -161,6 +161,35 @@ Interpretation:
 - GEval 0.62: answers are mostly grounded but still cite paragraphs not present in the
   excerpts; the citation guard exposes this in warnings instead of hiding it.
 
+### Query rewriting (optional, 2026-11-29)
+
+Long exam prompts can be rewritten by a cheap model into 2–4 German sub-queries:
+
+```powershell
+# experiment only; default stays heuristic
+$env:QUERY_REWRITE_PROVIDER="llm"
+$env:QUERY_REWRITE_MODEL="deepseek-flash"
+python evaluation/query_rewrite_ab.py --limit 10 --judge-model deepseek-flash
+```
+
+Implementation: `src/wpxr/rag/rewrite.py` (none | heuristic | llm), cached by
+model+prompt version+question under `data/index/query_rewrite_cache.json`, falls back to
+the heuristic on any error. Retrieval runs each sub-query and merges with score sums
+(`HybridRetriever.retrieve_multi`); the original question is still used for generation.
+
+Example sub-queries produced for a 2023 consolidation task:
+
+```text
+- Schuldenkonsolidierung HGB unverzinsliches Darlehen Mutter Tochter Bewertung ...
+- Abzinsung unverzinsliche Forderung Verbindlichkeit HGB Marktzins 3,5 % Laufzeit 2 Jahre
+- Konzernabschluss Schuldenkonsolidierung Buchungen 31.12.2022 ... Vortragsbuchungen
+```
+
+Observed so far: on two spot checks the top-5 after reranking was unchanged; the
+rewrite adds ~1–3 s latency. A full ContextualRelevancy A/B (20 cases) was **not**
+completed because each long-prompt judge call is slow; treat "llm" as experimental and
+keep `heuristic` as default until the A/B is finished.
+
 ## 4. Test-data rules
 
 - Never ingest eval PDFs (`--eval-only` exists for that reason).

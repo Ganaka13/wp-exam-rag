@@ -23,6 +23,7 @@ _EMPTY_TO_NONE = (
     "llm_input_cost_per_1m",
     "llm_output_cost_per_1m",
     "embedding_query_prompt",
+    "query_rewrite_model",
 )
 
 
@@ -87,6 +88,12 @@ class Settings(BaseSettings):
     hybrid_alpha: float = 0.5
     max_context_tokens: int = 16_000
 
+    # Query rewriting for long exam prompts: none | heuristic | llm
+    query_rewrite_provider: str = "heuristic"
+    query_rewrite_model: str | None = None
+    query_rewrite_min_chars: int = 900
+    query_rewrite_max_subqueries: int = 4
+
     # Rights / privacy
     allow_external_api_by_default: bool = False
     private_mode: bool = False
@@ -107,6 +114,13 @@ class Settings(BaseSettings):
     def _blank_to_none(cls, value):
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator("query_rewrite_provider")
+    @classmethod
+    def _check_rewrite_provider(cls, value: str) -> str:
+        if value not in {"none", "heuristic", "llm"}:
+            raise ValueError("QUERY_REWRITE_PROVIDER must be 'none', 'heuristic' or 'llm'")
         return value
 
     @field_validator("vector_backend")
