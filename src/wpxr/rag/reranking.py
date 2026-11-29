@@ -9,6 +9,27 @@ from ..providers.base import Reranker
 log = get_logger(__name__)
 
 
+def fuse_ranked(
+    ranked_lists: list[list[RetrievedChunk]],
+    k: int = 60,
+    top_k: int | None = None,
+) -> list[RetrievedChunk]:
+    """Reciprocal-rank fusion over already-reranked lists (one per sub-query)."""
+    items: dict[str, RetrievedChunk] = {}
+    scores: dict[str, float] = {}
+    for ranked in ranked_lists:
+        for rank, item in enumerate(ranked):
+            chunk_id = item.chunk.chunk_id
+            items.setdefault(chunk_id, item)
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank + 1)
+    ordered = sorted(scores.items(), key=lambda pair: pair[1], reverse=True)
+    out = [
+        items[chunk_id].model_copy(update={"score": score})
+        for chunk_id, score in ordered
+    ]
+    return out[:top_k] if top_k else out
+
+
 def rerank_chunks(
     query: str,
     chunks: list[RetrievedChunk],

@@ -120,3 +120,34 @@ def test_multi_query_merges_results(settings, db, seeded_corpus):
     assert {"253", "254"} <= sections
     chunk_ids = [item.chunk.chunk_id for item in results]
     assert len(chunk_ids) == len(set(chunk_ids))
+
+
+def test_pipeline_reranks_per_subquery(settings, db, registry, seeded_corpus):
+    from wpxr.providers.embedding.hash_embedding import HashEmbedding
+    from wpxr.providers.reranker.rerankers import NoopReranker
+    from wpxr.rag.pipeline import RAGPipeline
+    from wpxr.rag.rewrite import QueryRewriter, RewriteResult
+    from wpxr.store.vector_store import LocalVectorStore
+
+    class FixedRewriter(QueryRewriter):
+        name = "llm"
+
+        def rewrite(self, question: str) -> RewriteResult:
+            return RewriteResult(subqueries=["§ 253 HGB", "§ 254 HGB"], provider=self.name)
+
+    settings = settings.model_copy(
+        update={"retrieval_fusion_mode": "rerank_per_query", "query_rewrite_min_chars": 10}
+    )
+    settings.ensure_dirs()
+    pipeline = RAGPipeline(
+        settings=settings,
+        db=db,
+        registry=registry,
+        embedding=HashEmbedding(dim=settings.embedding_dim),
+        reranker=NoopReranker(),
+        vector_store=LocalVectorStore(settings.vectors_path),
+        rewriter=FixedRewriter(),
+    )
+    results = pipeline.search("sehr lange aufgabe " * 80, use_rerank=True)
+    sections = {item.chunk.section for item in results}
+    assert {"253", "254"} <= sections

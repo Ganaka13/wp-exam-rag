@@ -125,3 +125,16 @@ def test_vector_store_dimension_mismatch(tmp_path):
     store.upsert(["a"], [[1.0, 0.0, 0.0]])
     with pytest.raises(ValueError, match="dimension mismatch"):
         store.search([1.0, 0.0], limit=1)
+
+
+def test_fuse_ranked_dedupes_and_orders(seeded_corpus):
+    from wpxr.models import RetrievedChunk
+    from wpxr.rag.reranking import fuse_ranked
+
+    chunks = [c for c in seeded_corpus[1] if c.is_indexable]
+    a = [RetrievedChunk(chunk=chunks[0], score=1.0), RetrievedChunk(chunk=chunks[1], score=0.9)]
+    b = [RetrievedChunk(chunk=chunks[1], score=1.0)]
+    fused = fuse_ranked([a, b], top_k=2)
+    assert len(fused) == 2
+    # chunks[1] appears in both lists -> should rank first
+    assert fused[0].chunk.chunk_id == chunks[1].chunk_id

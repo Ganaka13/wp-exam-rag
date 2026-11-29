@@ -1,12 +1,14 @@
 #!/usr/bin/env python
-"""A/B: heuristic vs LLM query rewriting for long WPK exam prompts.
+"""A/B: heuristic vs LLM query rewriting + per-subquery reranking.
 
-Both arms use the same retrieval, embedding and reranker; only the retrieval query
-changes. ContextualRelevancy is judged by the configured (cheap) judge model.
-No answers are generated, so the comparison isolates retrieval.
+Arm A: heuristic query, merge candidates, then one rerank.
+Arm B: LLM sub-queries, rerank each sub-query independently, then rank-fuse.
+
+Only ContextualRelevancy is measured (no answer generation), with a cheap judge.
+Judge input is truncated (default 1500 chars) to keep long-prompt judging tractable.
 
 Usage:
-    python evaluation/query_rewrite_ab.py --limit 10 \
+    python evaluation/query_rewrite_ab.py --limit 8 \
         --judge-model deepseek-flash --rewrite-model deepseek-flash
 """
 
@@ -42,13 +44,20 @@ def load_cases(path: Path) -> list[dict]:
     ]
 
 
+ARM_SETTINGS = {
+    "heuristic": "merge_then_rerank",
+    "llm": "rerank_per_query",
+}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", default="evaluation/datasets/wpk_exam_cases.jsonl")
-    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--limit", type=int, default=8)
     parser.add_argument("--only-id", default=None)
     parser.add_argument("--judge-model", default="deepseek-flash")
     parser.add_argument("--rewrite-model", default="deepseek-flash")
+    parser.add_argument("--judge-input-chars", type=int, default=1500)
     parser.add_argument("--output", default="evaluation/datasets/query_rewrite_ab.json")
     args = parser.parse_args()
 
@@ -60,26 +69,26 @@ def main() -> int:
     if not cases:
         raise SystemExit("no cases selected")
 
-    settings = get_settings()
-    settings = settings.model_copy(update={"query_rewrite_model": args.rewrite_model})
+    settings = get_settings().model_copy(update={"query_rewrite_model": args.rewrite_model})
     pipeline = RAGPipeline(settings)
     judge = judge_model(settings, args.judge_model)
-    metric = ContextualRelevancyMetric(threshold=0.5, model=judge, async_mode=False, verbose_mode=False)
+    metric = ContextualRelevancyMetric(
+        threshold=0.5, model=judge, async_mode=False, verbose_mode=False
+    )
 
-    heuristic = HeuristicRewriter()
-    llm = LLMRewriter(settings, max_subqueries=settings.query_rewrite_max_subqueries)
-
+    rewriters = {"heuristic": HeuristicRewriter(), "llm": LLMRewriter(settings)}
     rows = []
     for case in cases:
         record = {"id": case["id"], "module": case["metadata"].get("module"), "arms": {}}
-        for label, rewriter in (("heuristic", heuristic), ("llm", llm)):
+        for label, rewriter in rewriters.items():
             pipeline.rewriter = rewriter
+            pipeline.settings.retrieval_fusion_mode = ARM_SETTINGS[label]
             started = time.time()
             hits = pipeline.search(case["input"], use_rerank=True)
             contexts = [hit.chunk.text[:3000] for hit in hits]
             latency = time.time() - started
             test_case = LLMTestCase(
-                input=case["input"],
+                input=case["input"][: args.judge_input_chars],
                 actual_output="(retrieval-only A/B; no answer generated)",
                 retrieval_context=contexts,
             )
@@ -95,8 +104,9 @@ def main() -> int:
                 "score": score,
                 "reason": reason,
                 "latency_s": round(latency, 2),
+                "fusion_mode": ARM_SETTINGS[label],
                 "top_labels": [
-                    f"{hit.chunk.law_name or ''} § {hit.chunk.section or ''}".strip()
+                    f"{hit.chunk.law_name or hit.chunk.document_type} § {hit.chunk.section or ''}".strip()
                     for hit in hits[:5]
                 ],
                 "subqueries": subqueries,
@@ -116,10 +126,14 @@ def main() -> int:
         ]
         return round(statistics.mean(values), 4) if values else None
 
+    def mean_latency(label: str) -> float:
+        return round(statistics.mean([row["arms"][label]["latency_s"] for row in rows]), 2)
+
     summary = {
         "cases": len(rows),
         "judge_model": args.judge_model,
         "rewrite_model": args.rewrite_model,
+        "judge_input_chars": args.judge_input_chars,
         "heuristic_mean": mean("heuristic"),
         "llm_mean": mean("llm"),
         "delta": (
@@ -127,12 +141,17 @@ def main() -> int:
             if mean("llm") is not None and mean("heuristic") is not None
             else None
         ),
+        "heuristic_latency": mean_latency("heuristic"),
+        "llm_latency": mean_latency("llm"),
     }
     out = Path(args.output)
     if not out.is_absolute():
         out = ROOT / out
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"summary": summary, "results": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
+    out.write_text(
+        json.dumps({"summary": summary, "results": rows}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"wrote {out}")
     return 0

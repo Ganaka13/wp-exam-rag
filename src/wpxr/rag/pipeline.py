@@ -21,7 +21,7 @@ from .context_builder import BuiltContext, build_context
 from .generator import build_messages, generate
 from .hybrid_search import HybridRetriever
 from .query import plan_query
-from .reranking import rerank_chunks
+from .reranking import fuse_ranked, rerank_chunks
 from .rewrite import QueryRewriter, create_rewriter
 
 log = get_logger(__name__)
@@ -117,11 +117,31 @@ class RAGPipeline:
         remote = provider.is_remote
         filters = self._prepare_filters(filters, legal.applicable_date)
 
-        retrieved = self.retriever.retrieve_multi(plans, filters)
-        if use_rerank:
-            retrieved = rerank_chunks(
-                plan.expanded_query, retrieved, self.reranker, top_n=self.settings.rerank_top_k
-            )
+        if (
+            use_rerank
+            and len(plans) > 1
+            and self.settings.retrieval_fusion_mode == "rerank_per_query"
+        ):
+            per_query: list[list[RetrievedChunk]] = []
+            for subplan in plans:
+                candidates = self.retriever.retrieve(
+                    subplan, filters, top_k=self.settings.retrieval_top_k
+                )
+                per_query.append(
+                    rerank_chunks(
+                        subplan.expanded_query,
+                        candidates,
+                        self.reranker,
+                        top_n=self.settings.rerank_top_k,
+                    )
+                )
+            retrieved = fuse_ranked(per_query, top_k=self.settings.rerank_top_k)
+        else:
+            retrieved = self.retriever.retrieve_multi(plans, filters)
+            if use_rerank:
+                retrieved = rerank_chunks(
+                    plan.expanded_query, retrieved, self.reranker, top_n=self.settings.rerank_top_k
+                )
         ctx = build_context(
             retrieved,
             self.db,

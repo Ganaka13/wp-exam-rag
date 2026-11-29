@@ -185,10 +185,22 @@ Example sub-queries produced for a 2023 consolidation task:
 - Konzernabschluss Schuldenkonsolidierung Buchungen 31.12.2022 ... Vortragsbuchungen
 ```
 
-Observed so far: on two spot checks the top-5 after reranking was unchanged; the
-rewrite adds ~1–3 s latency. A full ContextualRelevancy A/B (20 cases) was **not**
-completed because each long-prompt judge call is slow; treat "llm" as experimental and
-keep `heuristic` as default until the A/B is finished.
+Preliminary A/B (8 cases, 2026 modules 1–2, judge `deepseek-flash`, judge input truncated
+to 1,500 chars):
+
+| Arm | Query | Fusion | ContextualRelevancy mean | Latency |
+|---|---|---|---|---|
+| A | heuristic | merge → one rerank | 0.186 | 2.88 s |
+| B | LLM sub-queries | rerank each sub-query → rank fusion | **0.249** | 2.12 s |
+
+Δ = **+0.063** on this small sample. Per-case: one task improved 0.18 → 0.56, one
+0.52 → 0.59, one 0.00 → 0.14; one slightly worsened 0.79 → 0.70; four stayed 0.00.
+One rewrite returned no queries and correctly fell back to the heuristic.
+
+**Caveat:** arm B changes two things at once (rewrite **and** per-sub-query rerank), and
+the judge sees only the first 1,500 characters of the task. Treat this as a positive
+signal, not proof. Keep `heuristic` as default; the next step is a 20-case ablation:
+A (heuristic+merge) vs B (LLM+merge) vs C (LLM+per-query).
 
 ## 4. Test-data rules
 

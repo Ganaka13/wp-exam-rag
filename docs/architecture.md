@@ -101,7 +101,10 @@ idempotent and citations remain stable.
    - dense cosine search (optional; degraded gracefully with a diagnostic reason).
 3. **Fusion**: weighted RRF (`k=60`); dense weight = `HYBRID_ALPHA * 2`.
 4. **Rerank** (optional): API or local cross-encoder; failures fall back to fusion order.
-5. **Context**: parent expansion for short child chunks, dedupe, token budget, source
+5. **Fusion mode**: `merge_then_rerank` (default) merges candidates then reranks once;
+   `rerank_per_query` reranks each rewritten sub-query independently and rank-fuses the
+   results (`RETRIEVAL_FUSION_MODE`).
+6. **Context**: parent expansion for short child chunks, dedupe, token budget, source
    numbering `[S1..Sn]`, and the rights gate (see §7).
 
 Metadata filters: `source_id`, `document_type`, `module`, `exam_year`, `exam_session`,

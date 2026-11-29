@@ -93,6 +93,8 @@ class Settings(BaseSettings):
     query_rewrite_model: str | None = None
     query_rewrite_min_chars: int = 900
     query_rewrite_max_subqueries: int = 4
+    # merge_then_rerank | rerank_per_query
+    retrieval_fusion_mode: str = "merge_then_rerank"
 
     # Rights / privacy
     allow_external_api_by_default: bool = False
@@ -114,6 +116,15 @@ class Settings(BaseSettings):
     def _blank_to_none(cls, value):
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator("retrieval_fusion_mode")
+    @classmethod
+    def _check_fusion_mode(cls, value: str) -> str:
+        if value not in {"merge_then_rerank", "rerank_per_query"}:
+            raise ValueError(
+                "RETRIEVAL_FUSION_MODE must be 'merge_then_rerank' or 'rerank_per_query'"
+            )
         return value
 
     @field_validator("query_rewrite_provider")
